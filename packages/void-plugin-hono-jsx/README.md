@@ -9,7 +9,7 @@ Use Node.js 24.22.1 or newer within Node 24.
 
 ```sh
 npm install void-plugin-hono-jsx hono@4.13.16
-npm install --save-dev void@1.10.0 vite@8.3.5 typescript@7.0.2
+npm install --save-dev void@1.12.2 vite@8.3.5 typescript@7.0.2
 ```
 
 The default install uses `latest`. Use `@next` to test a release candidate, or an explicit version for reproducible installs.
@@ -35,7 +35,7 @@ The adapter includes JSX transformation. Run Vite from the project root and keep
 | Dependency | Supported stable range | Tested version |
 | --- | --- | --- |
 | Node.js | >=24.22.1 <25.0.0 | 24.22.1 |
-| Void | >=1.6.2 <1.11.0 | 1.10.0 |
+| Void | >=1.6.2 <1.13.0 | 1.12.2 |
 | Hono | >=4.13.16 <5.0.0 | 4.13.16 |
 | Vite | >=8.0.16 <9.0.0 | 8.3.5 |
 
@@ -97,6 +97,9 @@ Runnable navigation, forms and error handling are in the [Pages example](https:/
 `Link` marks the current page with `aria-current="page"` and `data-void-active`.
 Use `activeMatch="prefix"` to also style parent links. Links to the destination
 being loaded receive `data-void-pending`.
+With Void 1.12.1 or later, a tab left open across a deployment loads its next destination as a full document instead of using chunks from the old build.
+Set `deployRecovery: false` in `voidHonoJsx()` to leave that failure to error boundaries.
+
 Set `prefetch.defaultStrategy` in `voidHonoJsx()` for a default on GET links.
 An individual link can override the default or opt out with `prefetch={false}`.
 `preserveState` keeps the page mounted only when the page component and route
@@ -107,6 +110,7 @@ For `useForm()`, `reset()` restores the last submitted values after a
 successful JSON action. Use `reset({ initial: true })` to restore the original
 values, or `resetOnSuccess: true` to restore them after each successful save.
 Editing a field dismisses its own validation message and preserves other messages.
+Nested keys such as `profile.name` or `contacts.0.email` are dismissed when that value, or a parent that contains it, changes; `clearErrors('profile')` also clears the keys below it.
 `setError(field, message)` adds a client-side message for one field; editing that field dismisses it in the same way.
 
 ### Multipart forms

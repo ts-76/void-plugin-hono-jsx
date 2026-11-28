@@ -25,27 +25,22 @@
   "publisherVersion": "11.21.1",
   "consumerRiskAcceptance": {
     "schema": 1,
-    "packageVersion": "0.12.0",
+    "packageVersion": "0.13.0",
     "approvedBy": "ts-76",
-    "approvedOn": "2026-11-18",
-    "decision": "Owner accepts the reviewed esbuild and picomatch findings for the locked dependency trees of 0.12.0 only. Keep development and preview private, use trusted configuration and inputs, and do not use the affected esbuild serve feature. Changed inputs to the audit require reassessment.",
+    "approvedOn": "2026-11-28",
+    "decision": "Owner accepts the reviewed esbuild finding (GHSA-67mh-4wv8-2f99 through Drizzle Kit and @esbuild-kit) for the locked Void 1.12.2 dependency trees of 0.13.0 only. Keep development and preview private, use trusted configuration and inputs, and do not use the affected esbuild serve feature. Changed inputs to the audit require reassessment.",
     "node": "24.22.1",
-    "voidPeer": ">=1.6.2 <1.11.0",
+    "voidPeer": ">=1.6.2 <1.13.0",
     "lockfiles": {
-      "package-lock.json": "ae7656cede83d3e754cc56d152bff62c94519f62ef319460f7edc254dc5b110e",
-      "fixtures/consumer-void-1-vite/package-lock.json": "404c1a193b087507046f468bfe89ed649f4ca44120d86ffb2c0435b14c627ad6",
-      "fixtures/consumer-void-1-vp/package-lock.json": "72140950f912750110d45f2623db53e28e7483a1bffeed1b9da783126904b410"
+      "package-lock.json": "777a24cb31ca7dea22aa78cc46a6897fcb6fa8413c8c0211b678b1aacb783e3e",
+      "fixtures/consumer-void-1-vite/package-lock.json": "cb6531cdc1a853f16e814bff93bd72eab10c9f56c3d6daec223cfd6dfa3ecea0",
+      "fixtures/consumer-void-1-vp/package-lock.json": "c97ba4b857bf358bd683b8f90b41327971b36fe1395ab8756e948d6e0e3755b1"
     },
     "advisories": [
       {
         "id": "GHSA-67mh-4wv8-2f99",
         "modified": "2026-09-10T03:50:22.418128505Z",
         "sha256": "88ca6381ff7ea276dc3658c04861c271583e73e72febe25b3241f04389e7ddf5"
-      },
-      {
-        "id": "GHSA-fc5q-39xc-vjpf",
-        "modified": "2026-11-17T16:00:03.999173557Z",
-        "sha256": "88abf5b2382db287c3b2b22b656720d55bfa75b90ca67ba219242cccbb8dc54f"
       }
     ]
   }

@@ -11,7 +11,7 @@ import { voidHonoJsx } from '../packages/void-plugin-hono-jsx/src/plugins/pages/
 const manifest = JSON.parse(
   readFileSync(new URL('../packages/void-plugin-hono-jsx/package.json', import.meta.url), 'utf8'),
 );
-const supported = { void: '1.10.0', hono: '4.13.16' };
+const supported = { void: '1.12.2', hono: '4.13.16' };
 const installed = (versions) => (name) => versions[name];
 
 test('ranges use the package.json comparator forms and reject prereleases or malformed versions', () => {
@@ -42,12 +42,12 @@ test('each version outside its declared range produces a warning naming that ran
   const messages = unsupportedVersions({
     viteVersion: '9.0.0',
     nodeVersion: '26.13.1',
-    installed: installed({ void: '1.11.0', hono: '5.0.0' }),
+    installed: installed({ void: '1.13.0', hono: '5.0.0' }),
   });
   const expected = [
     ['Node 26.13.1', manifest.engines.node],
     ['running Vite 9.0.0', manifest.peerDependencies.vite],
-    ['void 1.11.0', manifest.peerDependencies.void],
+    ['void 1.13.0', manifest.peerDependencies.void],
     ['hono 5.0.0', manifest.peerDependencies.hono],
   ];
   assert.equal(messages.length, expected.length);
@@ -80,10 +80,10 @@ test('warnings go to the Vite logger once per message', () => {
   assert.equal(warnings.filter((message) => message.includes('running Vite 9.1.0')).length, 1);
 });
 
-test('the pages plugin warns for an unsupported running Vite instead of failing the build', () => {
+test('the pages plugin warns for an unsupported running Vite instead of failing the build', async () => {
   const plugin = voidHonoJsx().find((p) => p.name === 'void-hono:pages');
   const warnings = [];
-  assert.ok(plugin.config.call({ meta: { viteVersion: '9.2.0' } }, {}, {}).resolve);
+  assert.ok((await plugin.config.call({ meta: { viteVersion: '9.2.0' } }, {}, {})).resolve);
   assert.doesNotThrow(() =>
     plugin.configResolved.handler.call(
       { meta: { viteVersion: '9.2.0' } },

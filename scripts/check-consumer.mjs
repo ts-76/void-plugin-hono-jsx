@@ -28,6 +28,7 @@ import { checkFormConsumer } from './check-form-consumer.mjs';
 import { checkLinkConsumer } from './check-link-consumer.mjs';
 import { checkIsrConsumer } from './check-isr-consumer.mjs';
 import { checkCssConsumer } from './check-css-consumer.mjs';
+import { checkDeployRecovery } from './check-deploy-recovery.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const npmCli = process.env.npm_execpath;
@@ -196,6 +197,7 @@ async function smoke(mode, browser, staticOnly = false) {
       await checkDeferredConsumer({ origin, page, mode });
       await checkTransitionConsumer({ origin, page });
       await checkNavigationFallback({ origin, browser });
+      if (mode === 'preview') await checkDeployRecovery({ origin, page });
       const islandResponse = await fetch(origin + '/islands');
       assert.equal(islandResponse.status, 200);
       const islandHtml = await islandResponse.text();

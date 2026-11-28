@@ -13,6 +13,7 @@ import {
 } from 'void/pages-client';
 import type { ActionFormOptions, ActionUrl, ResolveActionBody } from 'void/routes';
 import { RouterContext, useErrors, useRouter, action } from './api.tsx';
+import { changedFormErrorKeys, formErrorKeysWithin, omitFormErrors } from './form-errors.ts';
 export { Form, type FormProps } from './form-view.tsx';
 export { action };
 
@@ -215,9 +216,7 @@ function useFormModel<T extends Fields>(
     updateData(edited);
     setSuccessful(false);
     setErrors((messages) =>
-      Object.fromEntries(
-        Object.entries(messages).filter(([key]) => isEqualFormValue(previous[key], edited[key])),
-      ),
+      omitFormErrors(messages, changedFormErrorKeys(messages, previous, edited)),
     );
     setFormError(null);
     setRecent(false);
@@ -314,9 +313,7 @@ function useFormModel<T extends Fields>(
     clearErrors(...fields) {
       setErrors((previous) =>
         fields.length
-          ? Object.fromEntries(
-              Object.entries(previous).filter(([field]) => !fields.includes(field)),
-            )
+          ? omitFormErrors(previous, formErrorKeysWithin(previous, fields, current.current))
           : {},
       );
     },

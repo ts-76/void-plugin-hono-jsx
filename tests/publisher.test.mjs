@@ -102,18 +102,14 @@ test('publisher audit accepts only reviewed versions/content and fails closed on
   );
 });
 
-test('current publisher policy accepts only the owner-reviewed picomatch finding', async () => {
+// GHSA-fc5q-39xc-vjpf (picomatch) was withdrawn on 2026-11-18, so no finding remains accepted.
+test('current publisher policy requires zero findings with the fixed locked dependencies', async () => {
   const policy = loadPublisherPolicy();
-  assert.deepEqual(
-    policy.acceptedFindings.map(({ name, version, id }) => ({ name, version, id })),
-    [{ name: 'picomatch', version: '4.0.7', id: 'GHSA-fc5q-39xc-vjpf' }],
-  );
+  assert.deepEqual(policy.acceptedFindings, []);
   const inventory = JSON.parse(readFileSync(inventoryPath));
   const clean = inventory.map(() => ({}));
-  await assert.rejects(
-    auditPublisher({ policy, request: async () => ({ results: clean }) }),
-    /Publisher findings changed; reassess/,
-  );
+  const report = await auditPublisher({ policy, request: async () => ({ results: clean }) });
+  assert.deepEqual(report.findings, []);
   const index = inventory.findIndex((pkg) => pkg.name === 'undici' && pkg.version === '6.29.1');
   assert.ok(index >= 0);
   const results = [...clean];
