@@ -32,7 +32,7 @@
     "node": "24.22.1",
     "voidPeer": ">=1.6.2 <1.13.0",
     "lockfiles": {
-      "package-lock.json": "777a24cb31ca7dea22aa78cc46a6897fcb6fa8413c8c0211b678b1aacb783e3e",
+      "package-lock.json": "b916e2e4766e65fc233d5dbd877594962b28f4a807b20b6f6192f79995969b10",
       "fixtures/consumer-void-1-vite/package-lock.json": "cb6531cdc1a853f16e814bff93bd72eab10c9f56c3d6daec223cfd6dfa3ecea0",
       "fixtures/consumer-void-1-vp/package-lock.json": "c97ba4b857bf358bd683b8f90b41327971b36fe1395ab8756e948d6e0e3755b1"
     },
