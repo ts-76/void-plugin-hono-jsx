@@ -1,6 +1,5 @@
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { normalizePath } from 'vite';
 import {
   pagesRuntimePath,
   clientRuntimePath,
@@ -17,7 +16,7 @@ import {
   resolveStaticPageDataBuildOptions,
   type PageScanResult,
 } from 'void/pages';
-import type { Plugin } from 'vite';
+import { mergeConfig, normalizePath, type Plugin, type UserConfig } from 'vite';
 import { parseCacheFor } from 'void/pages-prefetch';
 import { honoJsxTransform } from '../shared/jsx-transform.ts';
 import { honoIslands } from '../islands/plugin.ts';
@@ -43,6 +42,11 @@ export type HonoJsxOptions = {
   /** A default-exported local TSX/JSX component; keeps the current page mounted. */
   navigationFallback?: { component: string; delay?: number };
   prefetch?: PagesPluginOptions['prefetch'];
+  /**
+   * Reload the destination when a tab navigates against a newer deployment (Void 1.12.1+).
+   * Defaults to `true`. Turn it off to keep error boundaries in charge.
+   */
+  deployRecovery?: boolean;
 };
 
 function clientOptions(options: HonoJsxOptions) {
@@ -109,8 +113,11 @@ export function voidHonoJsx(options: HonoJsxOptions = {}): Plugin[] {
   const lifecycle = createPagesPlugin(pagesDir, {
     name: 'void-hono:pages',
     root,
+    deployRecovery: options.deployRecovery,
     config({ scan }) {
       refreshScan = scan;
+      // Void adds the build id that tabs send after a deployment to a returned config.
+      return {};
     },
     generateRenderer(scan, isDev) {
       validate(scan);
@@ -160,12 +167,15 @@ await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPage
     {
       ...lifecycle,
       enforce: 'pre',
-      config(config, env) {
-        configHook?.call(this, config, env);
-        return {
-          resolve: { dedupe: ['hono'] },
-          build: { manifest: true, rollupOptions: { input: { 'pages-client': clientId } } },
-        };
+      async config(config, env) {
+        const pages: UserConfig | null | void = await configHook?.call(this, config, env);
+        return mergeConfig(
+          {
+            resolve: { dedupe: ['hono'] },
+            build: { manifest: true, rollupOptions: { input: { 'pages-client': clientId } } },
+          },
+          pages ?? {},
+        );
       },
       configResolved: {
         order: 'pre',
