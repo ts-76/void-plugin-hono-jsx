@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.12.0...v0.13.0) (2026-11-28)
+
+
+### Features
+
+* support Void through 1.12 ([#182](https://github.com/ts-76/void-plugin-hono-jsx/issues/182)) ([b02c37e](https://github.com/ts-76/void-plugin-hono-jsx/commit/b02c37e6899d9692b6ec090493730a6068f69faa))
+
 ## [0.12.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.11.0...v0.12.0) (2026-11-18)
 
 
