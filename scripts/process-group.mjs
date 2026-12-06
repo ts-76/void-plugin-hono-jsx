@@ -40,13 +40,3 @@ export async function stopProcessGroup(child, graceMs = 3000) {
   signalGroup(child, 'SIGKILL');
   await whenExited(child);
 }
-
-/** Lines that read ChildProcess liveness directly instead of childHasExited. */
-export function directChildLivenessLines(source) {
-  const hits = [];
-  const lines = source.split('\n');
-  for (let index = 0; index < lines.length; index++) {
-    if (/\bchild\.(?:exitCode|signalCode)\b/.test(lines[index])) hits.push(index + 1);
-  }
-  return hits;
-}
