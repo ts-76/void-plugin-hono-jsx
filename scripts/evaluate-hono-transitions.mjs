@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
+import { childHasExited, stopProcessGroup } from './process-group.mjs';
 
 // An experiment on a disposable copy, separate from artifact acceptance checks.
 const { values } = parseArgs({
@@ -36,24 +37,6 @@ async function freePort() {
   const port = server.address().port;
   await new Promise((resolve) => server.close(resolve));
   return port;
-}
-
-async function stop(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  const ended = new Promise((resolve) => child.once('exit', resolve));
-  const signal = (value) => {
-    try {
-      process.platform === 'win32' ? child.kill(value) : process.kill(-child.pid, value);
-    } catch (error) {
-      if (error.code !== 'ESRCH') throw error;
-    }
-  };
-  signal('SIGTERM');
-  await Promise.race([ended, new Promise((resolve) => setTimeout(resolve, 3000))]);
-  if (child.exitCode === null && child.signalCode === null) {
-    signal('SIGKILL');
-    await ended;
-  }
 }
 
 function instrument(source, variant) {
@@ -157,7 +140,7 @@ try {
               break;
             }
           } catch {}
-          assert.equal(child.exitCode, null, logs);
+          if (childHasExited(child)) throw new Error(logs);
           await new Promise((resolve) => setTimeout(resolve, 250));
         }
         assert.ok(ready, logs);
@@ -217,7 +200,7 @@ try {
         throw error;
       } finally {
         await page?.close();
-        await stop(child);
+        await stopProcessGroup(child);
       }
     }
   }
