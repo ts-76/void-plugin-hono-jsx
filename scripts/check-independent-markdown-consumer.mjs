@@ -13,12 +13,15 @@ const audit = () => {
   assert.equal(report.metadata.vulnerabilities.total, 0);
   console.log(JSON.stringify({ independentDependencyAudit: report.metadata.vulnerabilities }));
 };
-const packed = JSON.parse(
-  run(
-    ['pack', '--ignore-scripts', '--json', '--pack-destination', root],
-    join(repo, 'packages/hono-markdown'),
+const packed = Object.values(
+  JSON.parse(
+    run(
+      ['pack', '--workspaces=false', '--ignore-scripts', '--json', '--pack-destination', root],
+      join(repo, 'packages/hono-markdown'),
+    ),
   ),
 );
+assert.equal(packed.length, 1);
 await writeFile(join(root, 'package.json'), '{"type":"module","private":true}');
 run([
   'install',
