@@ -41,15 +41,14 @@ test('a signal leaves exitCode null, so a late exit listener never runs', async 
   }
 });
 
-test('stopProcessGroup ends a live group with SIGTERM', { timeout: 5000 }, async () => {
+test('stopProcessGroup ends a live group with SIGTERM', { timeout: 5000 }, async (context) => {
   const child = detached('setInterval(() => {}, 1000);');
-  try {
-    const exited = once(child, 'exit');
-    await stopProcessGroup(child, 500);
-    assert.deepEqual(await exited, [null, 'SIGTERM']);
-  } finally {
+  context.after(() => {
     if (!childHasExited(child)) child.kill('SIGKILL');
-  }
+  });
+  const exited = once(child, 'exit');
+  await stopProcessGroup(child, 500);
+  assert.deepEqual(await exited, [null, 'SIGTERM']);
 });
 
 test(
@@ -62,15 +61,14 @@ test(
        process.send('ready');`,
       ['ignore', 'ignore', 'ignore', 'ipc'],
     );
-    try {
-      const [message] = await once(child, 'message', { signal: context.signal });
-      assert.equal(message, 'ready');
-      const exited = once(child, 'exit');
-      await stopProcessGroup(child, 50);
-      assert.deepEqual(await exited, [null, 'SIGKILL']);
-    } finally {
+    context.after(() => {
       if (!childHasExited(child)) child.kill('SIGKILL');
-    }
+    });
+    const [message] = await once(child, 'message', { signal: context.signal });
+    assert.equal(message, 'ready');
+    const exited = once(child, 'exit');
+    await stopProcessGroup(child, 50);
+    assert.deepEqual(await exited, [null, 'SIGKILL']);
   },
 );
 
