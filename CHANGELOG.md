@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.1](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.13.0...v0.13.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* patch npm publisher dependencies ([#186](https://github.com/ts-76/void-plugin-hono-jsx/issues/186)) ([716c363](https://github.com/ts-76/void-plugin-hono-jsx/commit/716c36343fc6410b8465c0d22f2a9a571cb935fd))
+* **test:** treat a signalled child as already exited ([#184](https://github.com/ts-76/void-plugin-hono-jsx/issues/184)) ([5f94347](https://github.com/ts-76/void-plugin-hono-jsx/commit/5f9434702191464fc6a7f73e798cdc1a57f51d4b))
+
 ## [0.13.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.12.0...v0.13.0) (2026-11-28)
 
 
