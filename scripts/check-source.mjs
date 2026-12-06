@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { checkSourceContracts } from './check-source-contracts.mjs';
 import { pagesHeaders } from './page-data.mjs';
+import { childHasExited, stopProcessGroup } from './process-group.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const temporary = await mkdtemp(join(tmpdir(), 'hono-pages-source-'));
@@ -55,13 +56,12 @@ async function smoke(mode, browser) {
   child.stderr.on('data', (data) => {
     logs = (logs + data).slice(-64000);
   });
-  const exited = new Promise((resolve) => child.once('exit', resolve));
   let page;
   try {
     let ready = false;
     const deadline = Date.now() + 60000;
     while (Date.now() < deadline) {
-      if (child.exitCode !== null || child.signalCode !== null) throw new Error(logs);
+      if (childHasExited(child)) throw new Error(logs);
       try {
         const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
         await response.text();
@@ -400,7 +400,7 @@ async function smoke(mode, browser) {
       `Source ${mode}: integrated Markdown, frontmatter/loader, independent islands, document roundtrip and mobile menu passed.`,
     );
     assert.deepEqual(errors, []);
-    assert.equal(child.exitCode, null);
+    assert.equal(childHasExited(child), false);
     console.log(
       `Source ${mode}: head replacement, stale removal, safe values, script node retention and inert reinsertion passed without unhandled errors.`,
     );
@@ -409,22 +409,7 @@ async function smoke(mode, browser) {
     throw error;
   } finally {
     if (page) await page.close();
-    if (child.pid && child.exitCode === null && child.signalCode === null) {
-      const stop = (signal) => {
-        try {
-          if (process.platform === 'win32') child.kill(signal);
-          else process.kill(-child.pid, signal);
-        } catch (error) {
-          if (error.code !== 'ESRCH') throw error;
-        }
-      };
-      stop('SIGTERM');
-      await Promise.race([exited, delay(3000)]);
-      if (child.exitCode === null && child.signalCode === null) {
-        stop('SIGKILL');
-        await exited;
-      }
-    }
+    await stopProcessGroup(child);
   }
 }
 
