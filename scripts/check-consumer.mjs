@@ -295,10 +295,19 @@ try {
     tarball = resolve(args[1]);
   } else {
     execFileSync(process.execPath, ['scripts/build-package.mjs'], { cwd: repo, stdio: 'inherit' });
-    const packed = JSON.parse(
-      npm(
-        ['pack', '--ignore-scripts', '--json', '--pack-destination', temporary],
-        join(repo, 'packages/void-plugin-hono-jsx'),
+    const packed = Object.values(
+      JSON.parse(
+        npm(
+          [
+            'pack',
+            '--workspaces=false',
+            '--ignore-scripts',
+            '--json',
+            '--pack-destination',
+            temporary,
+          ],
+          join(repo, 'packages/void-plugin-hono-jsx'),
+        ),
       ),
     );
     assert.equal(packed.length, 1);
@@ -338,12 +347,22 @@ try {
     override: process.env.HONO_MARKDOWN_PACKAGE,
     range: metadata.peerDependencies?.['@ts-76/hono-markdown'],
     packLocal() {
-      const packed = JSON.parse(
-        npm(
-          ['pack', '--ignore-scripts', '--json', '--pack-destination', temporary],
-          join(repo, 'packages/hono-markdown'),
+      const packed = Object.values(
+        JSON.parse(
+          npm(
+            [
+              'pack',
+              '--workspaces=false',
+              '--ignore-scripts',
+              '--json',
+              '--pack-destination',
+              temporary,
+            ],
+            join(repo, 'packages/hono-markdown'),
+          ),
         ),
       );
+      assert.equal(packed.length, 1);
       return join(temporary, packed[0].filename);
     },
   });

@@ -25,10 +25,11 @@ try {
   await mkdir(output);
   await writeFile(
     path.join(pkg, 'package.json'),
-    JSON.stringify({ name: 'publisher-fixture', version: '1.0.0' }),
+    JSON.stringify({ name: 'publisher-fixture', version: '1.0.0', bin: './bin.js' }),
   );
   await writeFile(path.join(pkg, '.npmignore'), '*.secret\nprivate/\n');
   await writeFile(path.join(pkg, 'index.js'), 'export const ok = true;\n');
+  await writeFile(path.join(pkg, 'bin.js'), '#!/usr/bin/env node\n', { mode: 0o644 });
   await writeFile(path.join(pkg, 'hidden.secret'), 'must not ship\n');
   await mkdir(path.join(pkg, 'private'));
   await writeFile(path.join(pkg, 'private', 'notes.txt'), 'must not ship\n');
@@ -81,7 +82,8 @@ try {
     .trim()
     .split('\n')
     .sort();
-  assert.deepEqual(names, ['package/index.js', 'package/package.json']);
+  assert.deepEqual(names, ['package/bin.js', 'package/index.js', 'package/package.json']);
+  assert.equal(pack[0].files.find(({ path }) => path === 'bin.js').mode & 0o111, 0o111);
   const before = createHash('sha256')
     .update(await readFile(archive))
     .digest('hex');
