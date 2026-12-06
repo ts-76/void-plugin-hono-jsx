@@ -5,6 +5,7 @@ import { cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { pageDataFromHtml } from './page-data.mjs';
+import { childHasExited, stopProcessGroup } from './process-group.mjs';
 
 export async function checkIsrConsumer({ repo, consumer, browser, env }) {
   for (const directory of ['pages', 'components', 'routes', 'server', 'dist', '.void', '.wrangler'])
@@ -53,7 +54,6 @@ export async function checkIsrConsumer({ repo, consumer, browser, env }) {
   child.stderr.on('data', (data) => {
     logs += data;
   });
-  const exited = new Promise((resolve) => child.once('exit', resolve));
   const origin = `http://127.0.0.1:${address.port}`;
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const status = async () => (await fetch(origin + '/api/control')).json();
@@ -84,7 +84,7 @@ export async function checkIsrConsumer({ repo, consumer, browser, env }) {
   let page;
   try {
     await until(async () => {
-      if (child.exitCode !== null) throw new Error(logs);
+      if (childHasExited(child)) throw new Error(logs);
       try {
         return (await fetch(origin + '/api/control')).ok;
       } catch {
@@ -151,7 +151,7 @@ export async function checkIsrConsumer({ repo, consumer, browser, env }) {
     assert.ok(assets.length > 0, 'Cached HTML must reference the production client assets');
     for (const match of assets) assert.equal((await fetch(origin + match[1])).status, 200);
     assert.deepEqual(errors, []);
-    assert.equal(child.exitCode, null);
+    assert.equal(childHasExited(child), false);
     console.log(
       'ISR local preview: native KV/Cache API MISS, fresh HIT, expired STALE, background regeneration, per-page/global/zero overrides, safe props/assets and browser mounting passed.',
     );
@@ -163,15 +163,6 @@ export async function checkIsrConsumer({ repo, consumer, browser, env }) {
     throw error;
   } finally {
     if (page) await page.close();
-    if (child.pid && child.exitCode === null && child.signalCode === null) {
-      if (process.platform === 'win32') child.kill('SIGTERM');
-      else process.kill(-child.pid, 'SIGTERM');
-      await Promise.race([exited, delay(3000)]);
-      if (child.exitCode === null && child.signalCode === null) {
-        if (process.platform === 'win32') child.kill('SIGKILL');
-        else process.kill(-child.pid, 'SIGKILL');
-        await exited;
-      }
-    }
+    await stopProcessGroup(child);
   }
 }

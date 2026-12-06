@@ -8,6 +8,7 @@ import { consumerStack, launcherArgs } from './consumer-launcher.mjs';
 import { checkIslandPolicies } from './check-island-policies.mjs';
 import { dependencyAudit } from './release/dependency-audit.mjs';
 import { checkHonoxpressConsumer } from './check-honoxpress-consumer.mjs';
+import { childHasExited, stopProcessGroup } from './process-group.mjs';
 
 export async function checkMarkdownConsumer({
   repo,
@@ -147,7 +148,7 @@ export async function checkMarkdownConsumer({
     try {
       const deadline = Date.now() + 60000;
       while (true) {
-        if (child.exitCode !== null) throw new Error(logs);
+        if (childHasExited(child)) throw new Error(logs);
         try {
           if ((await fetch(origin, { signal: AbortSignal.timeout(1000) })).ok) break;
         } catch {}
@@ -159,22 +160,7 @@ export async function checkMarkdownConsumer({
       console.error(logs.slice(-8000));
       throw error;
     } finally {
-      if (child.exitCode === null && child.signalCode === null) {
-        const exited = new Promise((resolve) => child.once('exit', resolve));
-        const stop = (signal) => {
-          try {
-            process.platform === 'win32' ? child.kill(signal) : process.kill(-child.pid, signal);
-          } catch (error) {
-            if (error.code !== 'ESRCH') throw error;
-          }
-        };
-        stop('SIGTERM');
-        await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
-        if (child.exitCode === null && child.signalCode === null) {
-          stop('SIGKILL');
-          await exited;
-        }
-      }
+      await stopProcessGroup(child);
     }
   }
   async function checkPages(origin, mode) {

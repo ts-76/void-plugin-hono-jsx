@@ -18,6 +18,7 @@ import { checkNavigationFallback } from './check-navigation-fallback.mjs';
 import { checkTransitionConsumer } from './check-transition-consumer.mjs';
 import { checkDeferredConsumer } from './check-deferred-consumer.mjs';
 import { checkStaticConsumer } from './check-static-consumer.mjs';
+import { childHasExited, stopProcessGroup } from './process-group.mjs';
 import { checkDevelopmentConsumer } from './check-development-consumer.mjs';
 import { checkCompatibilityConsumer } from './check-compatibility-consumer.mjs';
 import { consumerStack, launcherArgs } from './consumer-launcher.mjs';
@@ -95,8 +96,7 @@ async function smoke(mode, browser, staticOnly = false) {
     let ready = false;
     const deadline = Date.now() + 60000;
     while (Date.now() < deadline) {
-      if (child.exitCode !== null || child.signalCode !== null)
-        throw new Error(`${mode} exited: ${logs}`);
+      if (childHasExited(child)) throw new Error(`${mode} exited: ${logs}`);
       try {
         const response = await fetch(origin, { signal: AbortSignal.timeout(2000) });
         if (response.ok) {
@@ -182,8 +182,7 @@ async function smoke(mode, browser, staticOnly = false) {
           page,
           consumer,
           assertRunning: () => {
-            assert.equal(child.exitCode, null);
-            assert.equal(child.signalCode, null);
+            assert.equal(childHasExited(child), false);
             assert.doesNotMatch(logs, /server restarted|restarting server/i);
           },
         });
@@ -265,23 +264,7 @@ async function smoke(mode, browser, staticOnly = false) {
       `Packed consumer ${mode}: SSR, runtime exports, click, SPA navigation, reset, reload, load-policy islands, safe props and static-only zero-script rendering passed.`,
     );
   } finally {
-    if (child.pid && child.exitCode === null && child.signalCode === null) {
-      const exited = new Promise((resolve) => child.once('exit', resolve));
-      const stop = (signal) => {
-        try {
-          if (process.platform === 'win32') child.kill(signal);
-          else process.kill(-child.pid, signal);
-        } catch (error) {
-          if (error.code !== 'ESRCH') throw error;
-        }
-      };
-      stop('SIGTERM');
-      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
-      if (child.exitCode === null && child.signalCode === null) {
-        stop('SIGKILL');
-        await exited;
-      }
-    }
+    await stopProcessGroup(child);
   }
 }
 try {
