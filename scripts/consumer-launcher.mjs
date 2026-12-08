@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import vitePlusFixture from '../fixtures/consumer-void-1-vp/package.json' with { type: 'json' };
 
 export const consumerStacks = {
   baseline: {
@@ -11,8 +12,8 @@ export const consumerStacks = {
   'void-1-vp': {
     fixture: 'consumer-void-1-vp',
     void: '1.12.2',
-    vite: 'npm:@voidzero-dev/vite-plus-core@1.6.0',
-    vitePackageVersion: '1.6.0',
+    vite: vitePlusFixture.devDependencies.vite,
+    vitePackageVersion: vitePlusFixture.devDependencies['vite-plus'],
     hostVite: '8.3.7',
     launcher: 'vp',
   },
