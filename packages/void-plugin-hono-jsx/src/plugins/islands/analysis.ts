@@ -21,7 +21,7 @@ function graphFilename(filename: string) {
 export function islandImports(
   code: string,
   filename: string,
-  body = parseSync(filename, code).program.body,
+  body: ReturnType<typeof parseSync>['program']['body'] = parseSync(filename, code).program.body,
 ) {
   const found = findIslandImports(code, graphFilename(filename));
   const attributed = body.filter(

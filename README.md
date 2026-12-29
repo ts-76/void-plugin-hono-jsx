@@ -70,11 +70,12 @@ See [setup and package exports](packages/void-plugin-hono-jsx/README.md), the ru
 ## Development
 
 ```sh
-npm ci
-npm run dev
+vp install --frozen-lockfile
+vp run build:markdown
+vp run dev
 ```
 
-The Pages example includes Markdown at `/markdown`. A minimal Custom SSR example is available with `npm run dev:custom-ssr`.
+The Pages example includes Markdown at `/markdown`. A minimal Custom SSR example is available with `vp run dev:custom-ssr`.
 
 Report bugs through [GitHub Issues](https://github.com/ts-76/void-plugin-hono-jsx/issues).
 Report vulnerabilities [privately](https://github.com/ts-76/void-plugin-hono-jsx/security/advisories/new); see the [security policy](SECURITY.md).

@@ -1,0 +1,6 @@
+nodeLinker: hoisted
+ignoreScripts: true
+packages: ["packages/hono-markdown"]
+
+overrides:
+  "ws@8": "^8.23.4"
