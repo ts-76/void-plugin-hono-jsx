@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { registry, sha256, stageArguments, stageReceipt } from './gate.mjs';
+import { registry, sha256, publishArguments, publishReceipt } from './gate.mjs';
 import { publisherInventory } from './publisher-inventory.mjs';
 import { verifyPublisherBundles } from './publisher-bundles.mjs';
 import { pathToFileURL } from 'node:url';
@@ -117,7 +117,7 @@ export async function auditPublisher({
     inventorySha256: policy.inventorySha256,
     auditedPackages: inventory.length,
     findings,
-    status: 'accepted only within reviewed stage scope',
+    status: 'accepted only within reviewed publication scope',
   };
 }
 
@@ -173,14 +173,14 @@ export function measurePublisherCoverage(cli, directory) {
   const entries = readdirSync(directory)
     .filter((file) => file.endsWith('.json'))
     .flatMap((file) => JSON.parse(readFileSync(path.join(directory, file), 'utf8')).result);
-  for (const file of ['bin/npm-cli.js', 'lib/commands/stage/publish.js']) {
+  for (const file of ['bin/npm-cli.js', 'lib/commands/publish.js']) {
     const entry = entries.find((item) => item.url === pathToFileURL(path.join(root, file)).href);
     assert.ok(
       entry?.functions.some((fn) => fn.ranges[0].count > 0),
       `Missing publisher execution coverage: ${file}`,
     );
   }
-  return { stageCommandExecuted: true, method: 'V8 coverage of verified npm runtime' };
+  return { publishCommandExecuted: true, method: 'V8 coverage of verified npm runtime' };
 }
 
 export async function exchangeOidc(env, request = requestJson) {
@@ -251,7 +251,7 @@ export function publisherEnvironment(env, root) {
 }
 
 // The only upload runner. No long-lived token is inherited, and OIDC preflight
-// must succeed before the CLI is allowed to attempt staging. Its fallback may use
+// must succeed before the CLI is allowed to attempt publication. Its fallback may use
 // only this freshly exchanged OIDC token. Auth/state are removed on every exit.
 export async function submitWithPublisher({
   binary,
@@ -266,7 +266,7 @@ export async function submitWithPublisher({
   assert.equal(plan.status, 'ready');
   assert.ok(env.RUNNER_TEMP);
   const token = await exchangeOidc({ ...env, PUBLISH_PACKAGE_NAME: plan.package.name }, request);
-  const root = mkdtempSync(path.join(env.RUNNER_TEMP, 'npm-stage-'));
+  const root = mkdtempSync(path.join(env.RUNNER_TEMP, 'npm-production-'));
   try {
     const bytes = readFileSync(tarball);
     assert.equal(sha256(bytes), plan.sha256, 'Accepted tarball changed before upload');
@@ -275,10 +275,10 @@ export async function submitWithPublisher({
     writeFileSync(accepted, bytes, { mode: 0o600, flag: 'wx' });
     const auth = path.join(root, 'user.npmrc');
     writeFileSync(auth, `//registry.npmjs.org/:_authToken=${token}\n`, { mode: 0o600, flag: 'wx' });
-    const args = [binary, ...stageArguments(plan, policy, accepted)];
+    const args = [binary, ...publishArguments(plan, policy, accepted)];
     const coverage = path.join(root, 'coverage');
     mkdirSync(coverage);
-    const receipt = stageReceipt(
+    const receipt = publishReceipt(
       run(process.execPath, args, {
         cwd: root,
         env: {

@@ -40,10 +40,10 @@ test('coverage requires the verified npm entry and stage command to execute', ()
   try {
     assert.throws(() => measurePublisherCoverage(cli, directory), /Missing publisher execution/);
     write({ result: [entry('bin/npm-cli.js')] });
-    assert.throws(() => measurePublisherCoverage(cli, directory), /stage\/publish/);
-    const stage = entry('lib/commands/stage/publish.js');
+    assert.throws(() => measurePublisherCoverage(cli, directory), /commands\/publish/);
+    const stage = entry('lib/commands/publish.js');
     write({ result: [entry('bin/npm-cli.js'), stage] });
-    assert.equal(measurePublisherCoverage(cli, directory).stageCommandExecuted, true);
+    assert.equal(measurePublisherCoverage(cli, directory).publishCommandExecuted, true);
     stage.functions[0].ranges[0].count = 0;
     write({ result: [entry('bin/npm-cli.js'), stage] });
     assert.throws(() => measurePublisherCoverage(cli, directory), /Missing publisher execution/);

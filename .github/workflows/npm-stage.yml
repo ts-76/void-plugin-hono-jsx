@@ -1,10 +1,10 @@
-name: Prepare and stage npm release
+name: Prepare and publish npm release
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: npm-stage-${{ github.repository }}
+  group: npm-production-${{ github.repository }}
   cancel-in-progress: false
 jobs:
   config:
@@ -14,7 +14,7 @@ jobs:
       releaseNode: ${{ steps.policy.outputs.releaseNode }}
       environment: ${{ steps.policy.outputs.environment }}
       publisherVersion: ${{ steps.policy.outputs.publisherVersion }}
-      stageEnabled: ${{ steps.policy.outputs.stageEnabled }}
+      publishEnabled: ${{ steps.policy.outputs.publishEnabled }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - id: policy
         run: |
-          node --input-type=module -e 'import {readFileSync,appendFileSync} from "node:fs"; const p=JSON.parse(readFileSync("release-policy.json")); appendFileSync(process.env.GITHUB_OUTPUT,[`releaseNode=${p.releaseNode}`,`environment=${p.environment}`,`publisherVersion=${p.publisherVersion}`,`stageEnabled=${p.stageEnabled}`].join("\n")+"\n");'
+          node --input-type=module -e 'import {readFileSync,appendFileSync} from "node:fs"; const p=JSON.parse(readFileSync("release-policy.json")); appendFileSync(process.env.GITHUB_OUTPUT,[`releaseNode=${p.releaseNode}`,`environment=${p.environment}`,`publisherVersion=${p.publisherVersion}`,`publishEnabled=${p.publishEnabled}`].join("\n")+"\n");'
   prepare:
     needs: config
     runs-on: ubuntu-latest
@@ -63,12 +63,12 @@ jobs:
           path: artifacts/
           retention-days: 7
           if-no-files-found: error
-  stage:
+  publish:
     needs: [config, prepare]
-    if: needs.prepare.outputs.ready == 'true' && needs.config.outputs.stageEnabled == 'true' && github.ref_type == 'tag' && vars.NPM_STAGING_ENABLED == 'true'
+    if: needs.prepare.outputs.ready == 'true' && needs.config.outputs.publishEnabled == 'true' && github.ref_type == 'tag' && github.actor == 'ts-76-release-dispatch[bot]' && vars.NPM_PRODUCTION_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: ${{ needs.config.outputs.environment }}
+    environment: npm-production
     permissions:
       contents: read
       actions: read
@@ -89,17 +89,17 @@ jobs:
           path: artifacts
       - name: Download and verify the locked fixed-dependency npm publisher
         run: node scripts/release/install-publisher.mjs
-      - name: Submit the exact accepted bytes for npm maintainer review
+      - name: Publish approved tarball with OIDC
         env:
           GH_TOKEN: ${{ github.token }}
-          NPM_STAGE_AUTHORIZATION: protected-environment
-          NPM_STAGING_ENABLED: ${{ vars.NPM_STAGING_ENABLED }}
+          NPM_PUBLISH_AUTHORIZATION: protected-environment
+          NPM_PRODUCTION_ENABLED: ${{ vars.NPM_PRODUCTION_ENABLED }}
         run: |
           export RELEASE_ARTIFACT_ROOT="$GITHUB_WORKSPACE/artifacts"
-          node scripts/release/stage.mjs
+          node scripts/release/publish.mjs
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: stage-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}
-          path: stage-receipt.json
+          name: publish-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: publish-receipt.json
           retention-days: 7
           if-no-files-found: error

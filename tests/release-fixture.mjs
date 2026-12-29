@@ -20,7 +20,7 @@ export function releaseFixture() {
     publisherVersion: '12.11.2',
     nodeVersions: ['24.22.1'],
     distTag: 'next',
-    stageEnabled: false,
+    publishEnabled: false,
     publicPackageEnabled: false,
     provenance: true,
     historyDisclosureApproved: false,

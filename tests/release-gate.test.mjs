@@ -11,7 +11,7 @@ import {
   inspectTarball,
   metadataBlockers,
   sha256,
-  stageArguments,
+  publishArguments,
 } from '../scripts/release/gate.mjs';
 
 test('preparation accepts the isolated private=false candidate and keeps publication blocked', () => {
@@ -19,14 +19,14 @@ test('preparation accepts the isolated private=false candidate and keeps publica
   try {
     assert.equal(inspectArtifact(f.options).pkg.private, false);
     assert.deepEqual(createPlan(f.options).blockers, [
-      'stage-disabled',
+      'publish-disabled',
       'public-package-disabled',
       'npm-owner',
       'history-disclosure-unapproved',
       'dependency-security-unapproved',
       'reviewers-unconfigured',
     ]);
-    assert.throws(() => stageArguments(createPlan(f.options), f.policy, f.tarball), /Blocked/);
+    assert.throws(() => publishArguments(createPlan(f.options), f.policy, f.tarball), /Blocked/);
   } finally {
     f.cleanup();
   }
@@ -86,7 +86,7 @@ test('accepted dependency advisory remains reported while new consumer findings 
     assert.ok(!plan.blockers.includes('dependency-advisories-unreviewed'));
     assert.ok(!plan.blockers.includes('dependency-security-unapproved'));
     assert.equal(plan.status, 'blocked');
-    assert.throws(() => stageArguments(plan, f.policy, f.tarball), /Blocked/);
+    assert.throws(() => publishArguments(plan, f.policy, f.tarball), /Blocked/);
 
     const newFinding = JSON.stringify({
       metadata: { vulnerabilities: { total: 1 } },
@@ -104,7 +104,7 @@ test('accepted dependency advisory remains reported while new consumer findings 
   }
 });
 
-test('a stale consumer approval is reported as blocked and cannot produce stage arguments', () => {
+test('a stale consumer approval is reported as blocked and cannot produce publish arguments', () => {
   const f = fixture();
   try {
     const url = 'https://github.com/advisories/GHSA-xjj6-f33q-929c';
@@ -133,7 +133,7 @@ test('a stale consumer approval is reported as blocked and cannot produce stage 
     assert.ok(plan.blockers.includes('dependency-advisories-unreviewed'));
     assert.deepEqual(plan.dependencyAdvisories, [url]);
     assert.throws(
-      () => stageArguments(plan, f.policy, f.tarball),
+      () => publishArguments(plan, f.policy, f.tarball),
       /consumer-risk-acceptance-stale/,
     );
   } finally {
@@ -146,7 +146,7 @@ test('public metadata and tag must match the reviewed experimental policy', () =
   try {
     const policy = {
       ...f.policy,
-      stageEnabled: true,
+      publishEnabled: true,
       publicPackageEnabled: true,
       historyDisclosureApproved: true,
       dependencySecurityApproved: true,
@@ -257,7 +257,7 @@ test('RC and normal-release tags cannot silently target the wrong installation c
   try {
     const base = {
       ...f.policy,
-      stageEnabled: true,
+      publishEnabled: true,
       publicPackageEnabled: true,
       historyDisclosureApproved: true,
       dependencySecurityApproved: true,
@@ -356,5 +356,39 @@ test('adapter attribution matches the repository release notice', () => {
       new URL('../packages/void-plugin-hono-jsx/THIRD_PARTY_NOTICES.md', import.meta.url),
       'utf8',
     ),
+  );
+});
+
+test('production requires independent owner approval on release tags', async () => {
+  const { requireEnvironmentReview } = await import('../scripts/release/gate.mjs');
+  const policy = {
+    environment: 'npm-production',
+    preventSelfReview: true,
+    reviewers: [{ type: 'User', login: 'ts-76' }],
+    tagPrefix: 'v',
+  };
+  const rule = {
+    type: 'required_reviewers',
+    prevent_self_review: true,
+    reviewers: [{ type: 'User', reviewer: { login: 'ts-76', id: 108617014 } }],
+  };
+  const env = {
+    name: 'npm-production',
+    can_admins_bypass: false,
+    protection_rules: [rule],
+    deployment_branch_policy: { custom_branch_policies: true, protected_branches: false },
+  };
+  const tags = { branch_policies: [{ type: 'tag', name: 'v*' }] };
+  requireEnvironmentReview(env, tags, policy);
+  assert.throws(() => requireEnvironmentReview({ ...env, can_admins_bypass: true }, tags, policy));
+  assert.throws(() =>
+    requireEnvironmentReview(
+      { ...env, protection_rules: [{ ...rule, prevent_self_review: false }] },
+      tags,
+      policy,
+    ),
+  );
+  assert.throws(() =>
+    requireEnvironmentReview(env, { branch_policies: [{ type: 'branch', name: 'main' }] }, policy),
   );
 });
