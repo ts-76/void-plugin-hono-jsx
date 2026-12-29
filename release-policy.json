@@ -6,19 +6,19 @@
   "tagPrefix": "v",
   "nodeVersions": ["24.22.1"],
   "releaseNode": "24.22.1",
-  "stageEnabled": true,
+  "publishEnabled": true,
   "publicPackageEnabled": true,
   "npmOwner": "ts-76",
   "distTag": "latest",
   "provenance": true,
-  "environment": "npm-stage",
+  "environment": "npm-production",
   "reviewers": [
     {
       "type": "User",
       "login": "ts-76"
     }
   ],
-  "preventSelfReview": false,
+  "preventSelfReview": true,
   "historyDisclosureApproved": true,
   "dependencySecurityApproved": true,
   "approvedDependencyAdvisories": [],

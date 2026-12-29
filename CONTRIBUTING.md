@@ -63,4 +63,9 @@ Report vulnerabilities [privately](https://github.com/ts-76/void-plugin-hono-jsx
 
 ## Release checks
 
-Release Please manages versions and changelog. `npm run release:prepare` verifies the exact candidate, locked consumers and publisher; `npm run release:plan` reports remaining gates. Keep `release-policy.json`, audit inventories and publisher checks authoritative. A successful PR check is separate from release approval. Any consumer risk acceptance applies only to its documented release, locks and advisory content. Reassess new findings and changed dependencies before staging.
+Release Please manages versions and changelog. `npm run release:prepare` verifies the exact candidate, locked consumers and publisher; `npm run release:plan` reports remaining gates. Keep `release-policy.json`, audit inventories and publisher checks authoritative. A successful PR check is separate from release approval. Any consumer risk acceptance applies only to its documented release, locks and advisory content. Reassess new findings and changed dependencies before publication.
+
+
+### Production approval
+
+For a reviewed release, enable `NPM_PRODUCTION_ENABLED` for the release window and dispatch `npm-production.yml` at the matching v-prefixed tag through the ts-76-release-dispatch GitHub App. Check the commit, version, consumer results and artifact digest before approving `npm-production` as ts-76. Self-review and admin bypass must remain disabled. Approval publishes directly to npm with OIDC and provenance. Disable the variable afterwards. Verify registry integrity and provenance before retrying an uncertain upload.

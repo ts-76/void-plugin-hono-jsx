@@ -141,7 +141,7 @@ test('workflow prepares once, verifies both stacks in parallel and preserves fre
   assert.equal(jobs['required-baseline'].name, 'Pinned framework baseline on Node 24.22.1');
   assert.deepEqual(jobs['required-baseline'].needs, ['changes', 'prepare', 'consumer']);
   const stage = parse(
-    readFileSync(new URL('../.github/workflows/npm-stage.yml', import.meta.url), 'utf8'),
+    readFileSync(new URL('../.github/workflows/npm-production.yml', import.meta.url), 'utf8'),
   );
   assert.ok(stage.jobs.prepare.steps.some((step) => step.run === 'npm run release:prepare'));
   assert.ok(!stage.jobs.prepare.steps.some((step) => /defer-consumer/.test(step.run || '')));

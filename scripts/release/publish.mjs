@@ -9,10 +9,10 @@ import {
   submitWithPublisher,
   verifyPublisher,
 } from './publisher.mjs';
-// All checks precede the sole remote mutation. Never approve or directly publish here.
+// All checks precede the sole remote mutation. Approval is enforced by npm-production.
 assert.equal(process.env.GITHUB_ACTIONS, 'true');
-assert.equal(process.env.NPM_STAGE_AUTHORIZATION, 'protected-environment');
-assert.equal(process.env.NPM_STAGING_ENABLED, 'true');
+assert.equal(process.env.NPM_PUBLISH_AUTHORIZATION, 'protected-environment');
+assert.equal(process.env.NPM_PRODUCTION_ENABLED, 'true');
 assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
 assert.equal(process.env.GITHUB_REF_TYPE, 'tag');
 assert.ok(process.env.RELEASE_ARTIFACT_ROOT);
@@ -38,7 +38,7 @@ assert.equal(evidence.runId, process.env.GITHUB_RUN_ID);
 assert.equal(evidence.runAttempt, process.env.GITHUB_RUN_ATTEMPT);
 assert.equal(
   evidence.workflow,
-  `${policy.repository}/.github/workflows/npm-stage.yml@${process.env.GITHUB_REF}`,
+  `${policy.repository}/.github/workflows/npm-production.yml@${process.env.GITHUB_REF}`,
 );
 assert.equal(
   execFileSync('git', ['rev-parse', `${process.env.GITHUB_REF}^{commit}`], {
@@ -89,13 +89,12 @@ const result = await submitWithPublisher({
   tarball: artifact.tarball,
 });
 writeFileSync(
-  'stage-receipt.json',
+  'publish-receipt.json',
   JSON.stringify(
     {
       ...plan,
       publisherAudit,
-      stage: 'submitted; awaiting npm maintainer 2FA',
-      stageId: result.stageId,
+      published: result.name + '@' + result.version,
       publisherReachability: result.reachability,
     },
     null,

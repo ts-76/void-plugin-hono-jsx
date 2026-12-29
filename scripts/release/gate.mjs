@@ -21,7 +21,7 @@ export function metadataBlockers(pkg, policy, { ref, changelog, license }) {
   const require = (condition, label) => {
     if (!condition) blockers.push(label);
   };
-  require(policy.stageEnabled === true, 'stage-disabled');
+  require(policy.publishEnabled === true, 'publish-disabled');
   require(policy.publicPackageEnabled === true && pkg.private === false, 'public-package-disabled');
   require(/^[\w.-]+\/[\w.-]+$/.test(policy.repository) &&
     !policy.repository.includes('OWNER'), 'repository-unconfigured');
@@ -53,7 +53,7 @@ export function metadataBlockers(pkg, policy, { ref, changelog, license }) {
     policy.reviewers.every(
       (r) => ['User', 'Team'].includes(r.type) && /^[\w.-]+$/.test(r.login),
     ), 'reviewers-unconfigured');
-  require(typeof policy.preventSelfReview === 'boolean', 'self-review-policy');
+  require(policy.preventSelfReview === true, 'self-review-policy');
   require(policy.nodeVersions.includes(policy.releaseNode), 'release-node');
   require(pkg.publishConfig?.registry === registry &&
     pkg.publishConfig?.access === 'public' &&
@@ -236,8 +236,8 @@ export function createPlan(options) {
     dependencyAudit: dependencyAudit.metadata.vulnerabilities,
     dependencyAdvisories: advisories,
     publisherAudit:
-      'Required in stage job; exact reviewed bundle findings only; new or changed findings block upload',
-    stage: 'not executed',
+      'Required in publish job; exact reviewed bundle findings only; new or changed findings block upload',
+    publication: 'not executed',
     approval: 'npm maintainer review and personal 2FA',
   };
 }
@@ -246,7 +246,11 @@ export function requireEnvironmentReview(environment, branches, policy) {
   assert.equal(environment.can_admins_bypass, false, 'Admin bypass must be disabled');
   const rule = environment.protection_rules?.find((r) => r.type === 'required_reviewers');
   assert.ok(rule, 'Required reviewers are missing');
-  assert.equal(rule.prevent_self_review, policy.preventSelfReview);
+  assert.equal(policy.environment, 'npm-production');
+  assert.deepEqual(policy.reviewers, [{ type: 'User', login: 'ts-76' }]);
+  assert.equal(rule.reviewers[0]?.reviewer?.id, 108617014);
+  assert.equal(policy.preventSelfReview, true);
+  assert.equal(rule.prevent_self_review, true);
   assert.deepEqual(
     rule.reviewers
       .map((r) => ({ type: r.type, login: r.reviewer.login || r.reviewer.slug }))
@@ -262,10 +266,9 @@ export function requireEnvironmentReview(environment, branches, policy) {
   assert.equal(branches.branch_policies[0].name, `${policy.tagPrefix}*`);
 }
 const compare = (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b));
-export function stageArguments(plan, policy, tarball) {
+export function publishArguments(plan, policy, tarball) {
   assert.equal(plan.status, 'ready', `Blocked: ${plan.blockers.join(', ')}`);
   return [
-    'stage',
     'publish',
     path.resolve(tarball),
     '--ignore-scripts',
@@ -280,17 +283,14 @@ export function stageArguments(plan, policy, tarball) {
     '--workspaces=false',
   ];
 }
-export function stageReceipt(stdout, plan) {
+export function publishReceipt(stdout, plan) {
   const parsed = JSON.parse(stdout);
   assert.deepEqual(Object.keys(parsed), [plan.package.name]);
   const result = parsed[plan.package.name];
-  assert.equal(result.name, plan.package.name, 'Stage package changed');
-  assert.equal(result.version, plan.package.version, 'Stage version changed');
-  assert.equal(result.integrity, plan.integrity, 'Stage integrity changed');
-  assert.ok(
-    typeof result.stageId === 'string' && result.stageId.length,
-    'Stage ID missing: inspect npm before retry',
-  );
+  assert.equal(result.name, plan.package.name, 'Published package changed');
+  assert.equal(result.version, plan.package.version, 'Published version changed');
+  assert.equal(result.integrity, plan.integrity, 'Published integrity changed');
+  assert.equal(result.stageId, undefined, 'Unexpected staging receipt');
   return result;
 }
 

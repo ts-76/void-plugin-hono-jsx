@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { json } from './gate.mjs';
 
 // Explicit dispatch works with GITHUB_TOKEN without a long-lived PAT. Validate
-// every PR before making any write request; never dispatch npm-stage here.
+// every PR before making any write request; never dispatch npm-production here.
 export async function dispatchReleaseChecks(prs, { repository, defaultBranch, packageName, api }) {
   assert.ok(Array.isArray(prs) && prs.length === 1, 'Expected the single configured release PR');
   const number = prs[0]?.number;
