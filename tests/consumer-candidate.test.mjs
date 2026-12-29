@@ -210,6 +210,24 @@ test('a failed parallel consumer leaves pending evidence unaccepted', () => {
 test('release preparation cannot select historical unsupported frameworks', () => {
   for (const name of ['vite-patch', 'latest-vite', 'scaffold-vp', 'latest-vp', 'void-1-vite'])
     assert.throws(() => consumerStack({ RELEASE_CONSUMER_STACK: name }), /Unknown consumer stack/);
-  assert.equal(consumerStack({}).void, '1.12.2');
+  assert.equal(consumerStack({}).void, '1.13.1');
   assert.equal(consumerStack({}).fixture, 'consumer-void-1-vite');
+});
+
+test('compatibility checks expect the Void and Hono versions locked for each consumer', () => {
+  for (const stack of Object.values(consumerStacks)) {
+    const lock = JSON.parse(
+      readFileSync(
+        new URL(`../fixtures/${stack.fixture}/package-lock.json`, import.meta.url),
+        'utf8',
+      ),
+    );
+    for (const name of ['void', 'hono']) {
+      assert.equal(
+        stack[name],
+        lock.packages[`node_modules/${name}`].version,
+        `${stack.fixture}: ${name}`,
+      );
+    }
+  }
 });

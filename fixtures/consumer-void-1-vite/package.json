@@ -6,12 +6,18 @@
     "node": ">=24.22.1 <25.0.0"
   },
   "dependencies": {
-    "hono": "4.13.16"
+    "hono": "4.13.28"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
     "typescript": "7.0.2",
-    "vite": "8.3.5",
-    "void": "1.12.2"
+    "vite": "8.4.6",
+    "void": "1.13.1"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    },
+    "ws@8": "^8.23.4"
   }
 }

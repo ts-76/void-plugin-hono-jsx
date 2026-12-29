@@ -14,7 +14,7 @@ export async function checkCompatibilityConsumer({ consumer, env, stack }) {
     });
   for (const [name, version] of [
     ['void', stack.void],
-    ['hono', '4.13.16'],
+    ['hono', stack.hono],
   ]) {
     const path = join(consumer, 'node_modules', name, 'package.json');
     const original = await readFile(path, 'utf8');

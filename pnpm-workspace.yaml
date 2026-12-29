@@ -4,3 +4,4 @@ packages: ["packages/hono-markdown"]
 
 overrides:
   "ws@8": "^8.23.4"
+  "@esbuild-kit/core-utils>esbuild": "0.25.12"

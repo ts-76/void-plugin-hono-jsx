@@ -1,20 +1,23 @@
 import { join } from 'node:path';
+import viteFixture from '../fixtures/consumer-void-1-vite/package.json' with { type: 'json' };
 import vitePlusFixture from '../fixtures/consumer-void-1-vp/package.json' with { type: 'json' };
 
 export const consumerStacks = {
   baseline: {
     fixture: 'consumer-void-1-vite',
-    void: '1.12.2',
-    vite: '8.3.5',
-    hostVite: '8.3.5',
+    hono: viteFixture.dependencies.hono,
+    void: viteFixture.devDependencies.void,
+    vite: '8.4.6',
+    hostVite: '8.4.6',
     launcher: 'vite',
   },
   'void-1-vp': {
     fixture: 'consumer-void-1-vp',
-    void: '1.12.2',
+    hono: vitePlusFixture.dependencies.hono,
+    void: vitePlusFixture.devDependencies.void,
     vite: vitePlusFixture.devDependencies.vite,
     vitePackageVersion: vitePlusFixture.devDependencies['vite-plus'],
-    hostVite: '8.3.7',
+    hostVite: '8.4.5',
     launcher: 'vp',
   },
 };
