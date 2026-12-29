@@ -68,4 +68,6 @@ Release Please manages versions and changelog. `npm run release:prepare` verifie
 
 ### Production approval
 
-For a reviewed release, enable `NPM_PRODUCTION_ENABLED` for the release window and dispatch `npm-production.yml` at the matching v-prefixed tag through the ts-76-release-dispatch GitHub App. Check the commit, version, consumer results and artifact digest before approving `npm-production` as ts-76. Self-review and admin bypass must remain disabled. Approval publishes directly to npm with OIDC and provenance. Disable the variable afterwards. Verify registry integrity and provenance before retrying an uncertain upload.
+The workflow keeps the filename `npm-stage.yml` registered with npm. It publishes directly through `npm-production`.
+
+For a reviewed release, enable `NPM_PRODUCTION_ENABLED` for the release window and dispatch `npm-stage.yml` at the matching v-prefixed tag through the ts-76-release-dispatch GitHub App. Check the commit, version, consumer results and artifact digest before approving `npm-production` as ts-76. Self-review and admin bypass must remain disabled. Approval publishes directly to npm with OIDC and provenance. Disable the variable afterwards. Verify registry integrity and provenance before retrying an uncertain upload.

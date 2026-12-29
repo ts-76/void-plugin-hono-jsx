@@ -38,7 +38,7 @@ assert.equal(evidence.runId, process.env.GITHUB_RUN_ID);
 assert.equal(evidence.runAttempt, process.env.GITHUB_RUN_ATTEMPT);
 assert.equal(
   evidence.workflow,
-  `${policy.repository}/.github/workflows/npm-production.yml@${process.env.GITHUB_REF}`,
+  `${policy.repository}/.github/workflows/npm-stage.yml@${process.env.GITHUB_REF}`,
 );
 assert.equal(
   execFileSync('git', ['rev-parse', `${process.env.GITHUB_REF}^{commit}`], {
