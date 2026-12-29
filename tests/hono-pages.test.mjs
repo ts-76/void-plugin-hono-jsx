@@ -5,6 +5,32 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { voidHonoJsx } from '../packages/void-plugin-hono-jsx/src/plugins/pages/plugin.ts';
 
+// Capture the public start configuration without running a browser or loading page modules.
+async function clientConfig(source) {
+  const { parseCacheFor } = await import('void/pages-prefetch');
+  const run = new Function(
+    'startHonoPages',
+    'parseCacheFor',
+    '__voidRegisterPageMatcher',
+    'return (async () => {' +
+      source
+        .replace(/^import .*;$/gm, '')
+        .replaceAll('import.meta.env.DEV', 'false')
+        .replace('export { router };', '') +
+      '})();',
+  );
+  let config;
+  await run(
+    (manifest, options) => {
+      config = { ...manifest, ...options };
+      return { router: {} };
+    },
+    parseCacheFor,
+    () => {},
+  );
+  return config;
+}
+
 const viteContext = { meta: { viteVersion: '8.3.5' } };
 const viteConfig = { logger: { warn() {} } };
 
@@ -170,11 +196,7 @@ test('Void resolves default, named, exclusive and disabled layout chains', async
     async (plugin) => {
       await plugin.buildStart();
       const client = await plugin.load(plugin.resolveId('virtual:void-pages-client'));
-      const manifest = new Function(
-        client
-          .replace(/^import .*;$/gm, '')
-          .replace(/^await startHonoPages\(.*$/m, 'return layoutTree;'),
-      )();
+      const { layoutTree: manifest } = await clientConfig(client);
       assert.deepEqual(manifest['nested/one'], ['layout', 'nested/layout']);
       assert.deepEqual(manifest['nested/named'], ['layout', '_layouts/shell']);
       assert.deepEqual(manifest['nested/exclusive'], ['_layouts/shell']);
@@ -407,17 +429,19 @@ test('island components accept named provider-free form imports', async () => {
 test('navigation options retain defaults and serialize shared parsed cache durations', async () => {
   await withPages({ 'index.tsx': page }, async (plugin) => {
     const entry = await plugin.load(plugin.resolveId('virtual:void-pages-client'));
-    assert.match(entry, /"viewTransitions":false/);
-    assert.match(entry, /"prefetchHoverDelay":75/);
-    assert.match(entry, /"stale":30000,"expires":30000/);
+    const config = await clientConfig(entry);
+    assert.equal(config.viewTransitions, false);
+    assert.equal(config.prefetchHoverDelay, 75);
+    assert.deepEqual(config.prefetchDefaultCacheFor, { stale: 30000, expires: 30000 });
   });
   await withPages(
     { 'index.tsx': page },
     async (plugin) => {
       const entry = await plugin.load(plugin.resolveId('virtual:void-pages-client'));
-      assert.match(entry, /"viewTransitions":true/);
-      assert.match(entry, /"prefetchHoverDelay":20/);
-      assert.match(entry, /"stale":5000,"expires":10000/);
+      const config = await clientConfig(entry);
+      assert.equal(config.viewTransitions, true);
+      assert.equal(config.prefetchHoverDelay, 20);
+      assert.deepEqual(config.prefetchDefaultCacheFor, { stale: 5000, expires: 10000 });
     },
     { viewTransitions: true, prefetch: { hoverDelay: 20, cacheFor: ['5s', '10s'] } },
   );

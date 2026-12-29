@@ -10,7 +10,7 @@ Use Node.js 24.22.1 or newer within Node 24.
 
 ```sh
 npm install void-plugin-hono-jsx hono@4.13.28
-npm install --save-dev void@1.13.1 vite@8.4.6 typescript@7.0.2
+npm install --save-dev void@1.21.1 vite@8.4.6 typescript@7.0.2
 ```
 
 ```ts
@@ -43,12 +43,14 @@ For an existing scaffold, follow the [setup guide](packages/void-plugin-hono-jsx
 | Dependency | Supported stable range | Tested version |
 | --- | --- | --- |
 | Node.js | >=24.22.1 <25.0.0 | 24.22.1 |
-| Void | >=1.6.2 <1.14.0 | 1.13.1 |
+| Void | >=1.6.2 <1.22.0 | 1.13.1, 1.21.1 |
 | Hono | >=4.13.16 <5.0.0 | 4.13.28 |
 | Vite | >=8.0.16 <9.0.0 | 8.4.6 |
 
-Vite Plus 1.4.0 is also tested with its matching core alias. See [launcher setup](packages/void-plugin-hono-jsx/README.md#running-vite-and-launcher-diagnostics).
-Ranges allow stable updates; the table lists the versions actually tested. Void 1.13.1 is the validated version; navigation, actions, deploy recovery and the Cloudflare integration are checked against its current protocol. Void 1.10.0 was validated with adapter 0.12.0 and Void 1.6.2 with adapter 0.11.0.
+When upgrading from Void 1.13.1 to 1.21.1, keep Hono 4 and update Vite to at least 8.4.2 and Hono to at least 4.13.26. No change to `voidHonoJsx()` is needed. Void 1.21.1 uses the middleware or site title as written when a page has no title. To apply a title template, supply a page title.
+
+Vite Plus 1.12.0 is also tested with its matching core alias. See [launcher setup](packages/void-plugin-hono-jsx/README.md#running-vite-and-launcher-diagnostics).
+Ranges allow stable updates; the table lists the versions actually tested. Void 1.21.1 is the primary test version; navigation, actions, deploy recovery and the Cloudflare integration are checked against its current protocol. Void 1.10.0 was validated with adapter 0.12.0 and Void 1.6.2 with adapter 0.11.0.
 Versions outside these ranges print a warning at startup and are not blocked; they may not work.
 
 ## Features

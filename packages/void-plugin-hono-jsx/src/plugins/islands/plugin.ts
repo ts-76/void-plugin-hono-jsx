@@ -18,8 +18,11 @@ import { markdownApi, type HonoMarkdownApi } from '../markdown/api.ts';
 
 import { analyzeIslands, islandImports, registerIslandImports } from './analysis.ts';
 
-/** Lets the pages plugin keep a hot-swapped island edit from reloading the document. */
-export type HonoIslandsApi = { hotSwapsIsland(file: string, timestamp: number): boolean };
+/** Share the current discovery result and hot-swap decision with the pages plugin. */
+export type HonoIslandsApi = {
+  pageScan(): PageScanResult | undefined;
+  hotSwapsIsland(file: string, timestamp: number): boolean;
+};
 
 /** Hono mounting through Void's shared island scheduler. */
 export function honoIslands(): Plugin & { api: HonoIslandsApi } {
@@ -32,13 +35,14 @@ export function honoIslands(): Plugin & { api: HonoIslandsApi } {
   let interactivePages = new Set<string>();
   let scriptOnlyPages = new Set<string>();
   let scan: PageScanResult | undefined;
+  let environment: 'dev' | 'prod' = 'prod';
   let markdown: HonoMarkdownApi | undefined;
   let analyzedGraph = '';
 
   // Refresh before graph analysis, regardless of Markdown hot-hook order.
   async function rescan() {
     markdown?.refresh();
-    const nextScan = await scanPages(root, { pagesDir });
+    const nextScan = await scanPages(root, { pagesDir, environment });
     const next = analyzeIslands(root, pagesDir, nextScan, markdown, (file) =>
       dependencyFiles.add(file),
     );
@@ -98,10 +102,12 @@ export function honoIslands(): Plugin & { api: HonoIslandsApi } {
     name: 'void-hono:islands',
     enforce: 'pre',
     configResolved(config) {
+      environment = config.command === 'serve' ? 'dev' : 'prod';
       markdown = markdownApi(config.plugins);
     },
     buildStart: rescan,
     api: {
+      pageScan: () => scan,
       hotSwapsIsland: (file, timestamp) => hotSwap.key === file + '\0' + timestamp && hotSwap.swaps,
     },
     async hotUpdate({ file, type, modules, timestamp }) {

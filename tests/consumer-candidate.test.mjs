@@ -118,7 +118,7 @@ test('candidate mutation, a missing fresh audit or a failed consumer never yield
   }
 });
 
-test('workflow prepares once, verifies both stacks in parallel and preserves fresh stage acceptance', () => {
+test('workflow prepares once, verifies all stacks in parallel and preserves fresh stage acceptance', () => {
   const workflow = parse(
     readFileSync(new URL('../.github/workflows/package.yml', import.meta.url), 'utf8'),
   );
@@ -168,7 +168,7 @@ test('pending source evidence cannot pass release inspection or planning, even w
   }
 });
 
-test('both parallel stacks accept the same pending bytes only after their own full consumer', () => {
+test('all parallel stacks accept the same pending bytes only after their own full consumer', () => {
   for (const stack of Object.keys(consumerStacks)) {
     const f = pendingFixture();
     try {
@@ -210,7 +210,8 @@ test('a failed parallel consumer leaves pending evidence unaccepted', () => {
 test('release preparation cannot select historical unsupported frameworks', () => {
   for (const name of ['vite-patch', 'latest-vite', 'scaffold-vp', 'latest-vp', 'void-1-vite'])
     assert.throws(() => consumerStack({ RELEASE_CONSUMER_STACK: name }), /Unknown consumer stack/);
-  assert.equal(consumerStack({}).void, '1.13.1');
+  assert.equal(consumerStack({}).void, '1.21.1');
+  assert.equal(consumerStack({ RELEASE_CONSUMER_STACK: 'void-1-13' }).void, '1.13.1');
   assert.equal(consumerStack({}).fixture, 'consumer-void-1-vite');
 });
 

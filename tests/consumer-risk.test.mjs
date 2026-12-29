@@ -19,6 +19,7 @@ function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'consumer-risk-'));
   const locks = [
     'package-lock.json',
+    'fixtures/consumer-void-1-13/package-lock.json',
     'fixtures/consumer-void-1-vite/package-lock.json',
     'fixtures/consumer-void-1-vp/package-lock.json',
   ];

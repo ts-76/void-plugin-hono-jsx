@@ -9,7 +9,7 @@ Use Node.js 24.22.1 or newer within Node 24.
 
 ```sh
 npm install void-plugin-hono-jsx hono@4.13.28
-npm install --save-dev void@1.13.1 vite@8.4.6 typescript@7.0.2
+npm install --save-dev void@1.21.1 vite@8.4.6 typescript@7.0.2
 ```
 
 The default install uses `latest`. Use `@next` to test a release candidate, or an explicit version for reproducible installs.
@@ -35,30 +35,32 @@ The adapter includes JSX transformation. Run Vite from the project root and keep
 | Dependency | Supported stable range | Tested version |
 | --- | --- | --- |
 | Node.js | >=24.22.1 <25.0.0 | 24.22.1 |
-| Void | >=1.6.2 <1.14.0 | 1.13.1 |
+| Void | >=1.6.2 <1.22.0 | 1.13.1, 1.21.1 |
 | Hono | >=4.13.16 <5.0.0 | 4.13.28 |
 | Vite | >=8.0.16 <9.0.0 | 8.4.6 |
 
-TypeScript 7.0.2 and Vite Plus/core 1.4.0 are tested. Prerelease framework versions and Void 0.x are unsupported.
+When upgrading from Void 1.13.1 to 1.21.1, keep Hono 4 and update Vite to at least 8.4.2 and Hono to at least 4.13.26. No change to `voidHonoJsx()` is needed. Void 1.21.1 uses the middleware or site title as written when a page has no title. To apply a title template, supply a page title.
+
+TypeScript 7.0.2 and Vite Plus 1.12.0 are tested. Prerelease framework versions and Void 0.x are unsupported.
 Accepted ranges do not imply that every future release has been tested.
 Versions outside these ranges print a warning at startup and are not blocked; they may not work.
 
 ## Running Vite and launcher diagnostics
 
-For Vite Plus 1.4.0, keep the launcher and core aligned:
+For Vite Plus 1.12.0, keep the launcher and core aligned:
 
 ```json
 {
   "devDependencies": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vite-plus": "1.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0"
   },
   "overrides": { "vite": "$vite" }
 }
 ```
 
 Use `defineConfig` from `vite-plus` and keep `vp dev`, `vp build` and `vp preview`.
-This configuration runs host Vite 8.3.4.
+This configuration runs host Vite 8.4.5.
 
 Version warnings name the running Vite, which the launcher decides, and the supported range.
 If installed versions look correct, check the launcher and stale peer resolutions in your lockfile.

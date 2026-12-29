@@ -343,7 +343,7 @@ async function smoke(mode, browser) {
     await checkHead('two');
     await click('#head-default');
     assert.equal(await page.locator('#page-data').count(), 0);
-    assert.equal(await page.title(), 'Middleware default | Hono Pages');
+    assert.equal(await page.title(), 'Middleware default');
     assert.equal(
       await page.locator('meta[name="description"]').getAttribute('content'),
       'Middleware description',
