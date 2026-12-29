@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.2](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.13.1...v0.13.2) (2026-12-30)
+
+### Maintenance
+
+- Specify the island analysis AST parameter type and publish verified archives through the protected production workflow.
+
 ## [0.13.1](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.13.0...v0.13.1) (2026-12-06)
 
 
