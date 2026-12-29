@@ -7,21 +7,22 @@ Bug reports, fixes and documentation improvements are welcome. The project is li
 Use Node.js >=24.22.1 <25.0.0 and the repository lockfile:
 
 ```sh
-npm ci
-npm run dev
+vp install --frozen-lockfile
+vp run build:markdown
+vp run dev
 ```
 
-Run `npm run check:source`, `npm run fmt:check`, `npm run typecheck`, `npm test`, and `npm run check:consumer`. Packed consumers require Playwright Chromium (`npx playwright install chromium`).
+Run `vp run check:source`, `vp fmt --check`, `vp run typecheck`, `vp run test`, and `npm run check:consumer`. Packed consumers require Playwright Chromium (`vp exec playwright install chromium`).
 Run checks sequentially when they share example build output.
 
 Format maintained code with the pinned Oxc formatter, Oxfmt:
 
 ```sh
-npm run fmt
-npm run fmt:check
+vp fmt
+vp fmt --check
 ```
 
-The package CI checks formatting during `release:prepare`. `.oxfmtrc.json` defines
+The package CI checks formatting during `release:prepare`. `vite.config.ts` defines
 the shared style and exclusions. Markdown documents and fixture content, dependency
 locks, publisher security inventories and the adapter's legacy theme snapshot are
 excluded so formatting does not rewrite authored syntax or recorded release bytes.
@@ -43,7 +44,7 @@ Keep generated logs, screenshots, caches and tarballs out of Git.
 ## Shared Markdown package
 
 `packages/hono-markdown` is published separately as `@ts-76/hono-markdown`. Release it before an adapter version that needs a newer range.
-`npm install`, `npm run typecheck` and `npm test` build it automatically; `npm run build:package` builds both packages.
+`vp run typecheck` and `vp run test` build it automatically; `npm run build:package` builds both packages.
 `npm run check:consumer` verifies the independent package first, then installs both candidates for the real-app checks.
 Local checks can select a candidate tarball with `HONO_MARKDOWN_PACKAGE`; accepted release checks always install the published package.
 The adapter's legacy theme exports keep their own CSS snapshot and do not follow the common theme automatically.

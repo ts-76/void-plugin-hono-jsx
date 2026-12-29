@@ -10,6 +10,8 @@ on:
         '.github/workflows/hono-markdown.yml',
         'package.json',
         'package-lock.json',
+        'pnpm-lock.yaml',
+        'pnpm-workspace.yaml',
       ]
   push:
     branches: [main]
@@ -22,6 +24,8 @@ on:
         '.github/workflows/hono-markdown.yml',
         'package.json',
         'package-lock.json',
+        'pnpm-lock.yaml',
+        'pnpm-workspace.yaml',
       ]
   workflow_dispatch:
 permissions:
@@ -38,8 +42,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24.22.1'
-          cache: npm
-      - run: npm ci
+          package-manager-cache: false
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version: '24.22.1'
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - run: vp run build:markdown
       - run: node --test packages/hono-markdown/tests/*.test.mjs
       - run: node scripts/check-independent-markdown-consumer.mjs
       - run: npm pack --ignore-scripts --json --pack-destination . ./packages/hono-markdown

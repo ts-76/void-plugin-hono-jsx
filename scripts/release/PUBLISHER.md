@@ -1,5 +1,7 @@
 # Private npm publisher dependency exception
 
+The private runtime pins `postcss-selector-parser` 7.2.1 and omits the unused `npm init` dependencies `init-package-json` and `promzard`. The upstream npm manifest retains its declared ranges. The installer extracts only the locked packages from verified archives, so this runtime does not support project initialization. Do not run a dependency install inside it.
+
 The publisher reconstructs the official npm 11.21.1 CLI from integrity-pinned archives. Its private lock selects `glob` 14.0.7, `minimatch` 11.0.10 and `tar` 8.1.3 outside the ranges specified by npm and several of its dependencies. This dependency selection is supported only for the restricted release commands. `path-scurry` 3.0.0 and `@isaacs/nonrecursive-glob-match` 1.1.0 are pinned dependencies.
 
 `glob` 14.0.7 fixes GHSA-c6wh-w8c3-cv3g, but its published default entrypoints still embed `minimatch` 11.0.5. After verifying the archive integrity, the reconstruction selects glob's published raw CommonJS and ESM entrypoints and removes the bundled executables and their maps. Those entrypoints resolve the pinned `minimatch` 11.0.10 covered by the OSV inventory.
