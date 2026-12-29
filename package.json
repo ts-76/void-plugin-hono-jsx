@@ -33,7 +33,10 @@
     "build:markdown": "node scripts/build-markdown.mjs",
     "prepare": "vp run build:markdown",
     "lint": "vp lint",
-    "verify": "vp run lint && vp run fmt:check && vp run typecheck && vp run test && vp run build:package && vp run check:source"
+    "verify": "vp run lint && vp run fmt:check && vp run typecheck && vp run test && vp run build:package && vp run check:source",
+    "verify:release": "vp run verify && npm run release:prepare",
+    "release:dry-run": "npm run release:prepare",
+    "release:verify": "node .github/release-registry.mjs verify"
   },
   "dependencies": {
     "@ts-76/hono-markdown": "workspace:*",
