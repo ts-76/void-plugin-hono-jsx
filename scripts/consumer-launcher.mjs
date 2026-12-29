@@ -4,17 +4,17 @@ import vitePlusFixture from '../fixtures/consumer-void-1-vp/package.json' with {
 export const consumerStacks = {
   baseline: {
     fixture: 'consumer-void-1-vite',
-    void: '1.12.2',
-    vite: '8.3.5',
-    hostVite: '8.3.5',
+    void: '1.13.1',
+    vite: '8.4.6',
+    hostVite: '8.4.6',
     launcher: 'vite',
   },
   'void-1-vp': {
     fixture: 'consumer-void-1-vp',
-    void: '1.12.2',
+    void: '1.13.1',
     vite: vitePlusFixture.devDependencies.vite,
     vitePackageVersion: vitePlusFixture.devDependencies['vite-plus'],
-    hostVite: '8.3.7',
+    hostVite: '8.4.5',
     launcher: 'vp',
   },
 };

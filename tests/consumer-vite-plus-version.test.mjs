@@ -4,12 +4,12 @@ import test from 'node:test';
 import vitePlusFixture from '../fixtures/consumer-void-1-vp/package.json' with { type: 'json' };
 import { consumerStack } from '../scripts/consumer-launcher.mjs';
 
-function checkVitePlusVersion(devDependencies, readme) {
+function checkVitePlusVersion(devDependencies, readme, core = devDependencies['vite-plus']) {
   const version = devDependencies['vite-plus'];
   assert.equal(
     devDependencies.vite,
-    `npm:@voidzero-dev/vite-plus-core@${version}`,
-    'fixtures/consumer-void-1-vp/package.json: the Vite alias must use the vite-plus version',
+    `npm:@voidzero-dev/vite-plus-core@${core}`,
+    'fixtures/consumer-void-1-vp/package.json: the Vite alias must use the core version required by vite-plus',
   );
 
   const documentedVersion = readme.match(
@@ -26,7 +26,14 @@ test('the release consumer launcher, fixture and README agree on the Vite Plus v
   const { devDependencies } = vitePlusFixture;
   const readme = readFileSync(new URL('../fixtures/README.md', import.meta.url), 'utf8');
   const stack = consumerStack({ RELEASE_CONSUMER_STACK: 'void-1-vp' });
-  checkVitePlusVersion(devDependencies, readme);
+  const { packages } = JSON.parse(
+    readFileSync(
+      new URL('../fixtures/consumer-void-1-vp/package-lock.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  assert.equal(devDependencies.vite, packages['node_modules/vite-plus'].dependencies.vite);
+  checkVitePlusVersion(devDependencies, readme, packages['node_modules/vite'].version);
   assert.equal(stack.vitePackageVersion, devDependencies['vite-plus']);
   assert.equal(stack.vite, devDependencies.vite);
 });
