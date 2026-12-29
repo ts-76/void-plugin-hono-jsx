@@ -180,6 +180,7 @@ await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPage
   };
   const lifecycle = createPagesPlugin(pagesDir, lifecycleOptions);
   const islands = honoIslands();
+  const outputHook = handler(lifecycle.outputOptions);
   const loadHook = handler(lifecycle.load);
   const configHook = handler(lifecycle.config);
   const resolvedHook = handler(lifecycle.configResolved);
@@ -191,6 +192,12 @@ await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPage
     {
       ...lifecycle,
       enforce: 'pre',
+      outputOptions(output) {
+        // Void's first-load grouping wraps even empty entries in executable JS.
+        // Static documents have no client graph to split.
+        if (this.environment?.config.consumer === 'client' && islands.api.isStaticOnly()) return;
+        return outputHook?.call(this, output);
+      },
       async load(id, options) {
         if (id !== '\0' + clientId && id !== '\0' + rendererId) return;
         const entry = await loadHook?.call(this, id, options);

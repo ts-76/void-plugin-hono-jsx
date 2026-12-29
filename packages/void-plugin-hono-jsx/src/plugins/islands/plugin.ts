@@ -20,6 +20,7 @@ import { analyzeIslands, islandImports, registerIslandImports } from './analysis
 
 /** Share the current discovery result and hot-swap decision with the pages plugin. */
 export type HonoIslandsApi = {
+  isStaticOnly(): boolean;
   pageScan(): PageScanResult | undefined;
   hotSwapsIsland(file: string, timestamp: number): boolean;
 };
@@ -37,6 +38,7 @@ export function honoIslands(): Plugin & { api: HonoIslandsApi } {
   let scan: PageScanResult | undefined;
   let environment: 'dev' | 'prod' = 'prod';
   let markdown: HonoMarkdownApi | undefined;
+  let scannedBeforeOutput = false;
   let analyzedGraph = '';
 
   // Refresh before graph analysis, regardless of Markdown hot-hook order.
@@ -105,8 +107,24 @@ export function honoIslands(): Plugin & { api: HonoIslandsApi } {
       environment = config.command === 'serve' ? 'dev' : 'prod';
       markdown = markdownApi(config.plugins);
     },
-    buildStart: rescan,
+    async options() {
+      // Rolldown chooses output options before buildStart. Reuse this scan for
+      // the first build and refresh on subsequent watch builds.
+      if (environment === 'prod' && this.environment?.config.consumer === 'client') {
+        await rescan();
+        scannedBeforeOutput = true;
+      }
+    },
+    async buildStart() {
+      if (!scannedBeforeOutput) await rescan();
+      scannedBeforeOutput = false;
+    },
     api: {
+      isStaticOnly: () =>
+        !!scan &&
+        scan.pages.every((page) => page.island) &&
+        !interactivePages.size &&
+        !scriptOnlyPages.size,
       pageScan: () => scan,
       hotSwapsIsland: (file, timestamp) => hotSwap.key === file + '\0' + timestamp && hotSwap.swaps,
     },
