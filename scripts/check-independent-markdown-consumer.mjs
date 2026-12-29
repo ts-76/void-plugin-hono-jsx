@@ -29,7 +29,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  'hono@4.13.16',
+  'hono@4.13.28',
 ]);
 audit();
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -58,7 +58,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  'hono@4.13.16',
+  'hono@4.13.28',
   'yaml@2.9.1',
   'shiki@4.6.0',
   '@shikijs/transformers@4.6.0',
