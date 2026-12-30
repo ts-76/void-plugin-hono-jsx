@@ -81,26 +81,41 @@ await Promise.all(
     }
   }),
 );
-// The shipped glob bundles embed a vulnerable minimatch. Use the upstream raw
-// entrypoints so glob loads the same minimatch that the publisher audits.
-const globRoot = path.join(runtime, 'node_modules/glob');
-const globManifestPath = path.join(globRoot, 'package.json');
-const glob = JSON.parse(readFileSync(globManifestPath));
-for (const [condition, format, field] of [
-  ['require', 'commonjs', 'main'],
-  ['import', 'esm', 'module'],
-]) {
-  const bundled = `./dist/${format}/index.min.js`;
-  const raw = `./dist/${format}/index.js`;
-  assert.equal(glob.exports['.'][condition].default, bundled);
-  assert.equal(glob.exports['./raw'][condition].default, raw);
-  assert.equal(glob[field], bundled);
-  glob.exports['.'][condition] = glob.exports['./raw'][condition];
-  glob[field] = raw;
-  rmSync(path.join(globRoot, bundled));
-  rmSync(path.join(globRoot, bundled + '.map'));
+// Resolve dependencies from the audited inventory, including Node's module-sync
+// condition. Bundled entrypoints can embed older or unverifiable sources.
+for (const name of ['glob', 'minimatch', '@isaacs/nonrecursive-glob-match', 'tar']) {
+  const directory = path.join(runtime, 'node_modules', name);
+  const file = path.join(directory, 'package.json');
+  const pkg = JSON.parse(readFileSync(file));
+  const raw = pkg.exports['./raw'];
+  for (const [condition, format, field] of [
+    ['require', 'commonjs', 'main'],
+    ['import', 'esm', 'module'],
+  ]) {
+    const bundled = `./dist/${format}/index.min.js`;
+    assert.equal(pkg.exports['.'][condition].default, bundled);
+    const base = `./dist/${format}/`;
+    assert.equal(raw[condition].default, base + (name === 'tar' ? 'server/index.js' : 'index.js'));
+    if (name === 'tar') {
+      const core = base + 'core.min.js';
+      assert.equal(pkg.exports['./core'][condition].default, core);
+      assert.equal(pkg.exports['./core/raw'][condition].default, base + 'index.js');
+      rmSync(path.join(directory, core));
+      rmSync(path.join(directory, core + '.map'));
+    }
+    assert.equal(pkg[field], bundled);
+    pkg[field] = raw[condition].default;
+    rmSync(path.join(directory, bundled));
+    rmSync(path.join(directory, bundled + '.map'));
+  }
+  if (name === 'tar') pkg.exports['./core'] = pkg.exports['./core/raw'];
+  if (name === 'minimatch' || name === '@isaacs/nonrecursive-glob-match') {
+    assert.equal(pkg.exports['.']['module-sync'].default, './dist/esm/index.min.js');
+    assert.deepEqual(raw['module-sync'], raw.import);
+  }
+  pkg.exports['.'] = raw;
+  writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
 }
-writeFileSync(globManifestPath, JSON.stringify(glob, null, 2) + '\n');
 adaptPublisherTar(runtime);
 
 const cli = path.join(runtime, policy.distribution.entry);
