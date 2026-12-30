@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { consumerStacks } from '../consumer-launcher.mjs';
 
 const locks = [
   'package-lock.json',
-  'fixtures/consumer-void-1-vite/package-lock.json',
-  'fixtures/consumer-void-1-vp/package-lock.json',
+  ...Object.values(consumerStacks).map(({ fixture }) => `fixtures/${fixture}/package-lock.json`),
 ];
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 class StaleConsumerRiskAcceptance extends Error {}
@@ -32,7 +32,7 @@ function normalize(value) {
   return value;
 }
 
-// This consent applies to one release and three immutable dependency trees.
+// This consent applies to one release and all locked consumer and root dependency trees.
 // It does not waive a finding for arbitrary versions or installed applications.
 export function acceptedConsumerRisks({ root, pkg, policy }) {
   const acceptance = policy.consumerRiskAcceptance;

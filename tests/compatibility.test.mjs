@@ -11,7 +11,7 @@ import { voidHonoJsx } from '../packages/void-plugin-hono-jsx/src/plugins/pages/
 const manifest = JSON.parse(
   readFileSync(new URL('../packages/void-plugin-hono-jsx/package.json', import.meta.url), 'utf8'),
 );
-const supported = { void: '1.13.1', hono: '4.13.16' };
+const supported = { void: '1.21.1', hono: '4.13.16' };
 const installed = (versions) => (name) => versions[name];
 
 test('ranges use the package.json comparator forms and reject prereleases or malformed versions', () => {
@@ -42,12 +42,12 @@ test('each version outside its declared range produces a warning naming that ran
   const messages = unsupportedVersions({
     viteVersion: '9.0.0',
     nodeVersion: '26.13.1',
-    installed: installed({ void: '1.14.0', hono: '5.0.0' }),
+    installed: installed({ void: '1.22.0', hono: '5.0.0' }),
   });
   const expected = [
     ['Node 26.13.1', manifest.engines.node],
     ['running Vite 9.0.0', manifest.peerDependencies.vite],
-    ['void 1.14.0', manifest.peerDependencies.void],
+    ['void 1.22.0', manifest.peerDependencies.void],
     ['hono 5.0.0', manifest.peerDependencies.hono],
   ];
   assert.equal(messages.length, expected.length);

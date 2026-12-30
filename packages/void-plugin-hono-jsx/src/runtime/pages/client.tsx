@@ -45,7 +45,10 @@ function pageComponent(component: unknown) {
   return component;
 }
 
-export async function startHonoPages(manifest: Manifest, options: NavigationOptions) {
+export async function startHonoPages(
+  manifest: Manifest & NavigationOptions,
+  options: NavigationOptions = manifest,
+) {
   ensureHonoStyleHost();
   if (options.navigationFallback && typeof options.navigationFallback.component !== 'function')
     throw new Error('Hono Pages: navigationFallback must default-export a component function.');
@@ -57,6 +60,7 @@ export async function startHonoPages(manifest: Manifest, options: NavigationOpti
   let updateNavigation: ((state: NavigationState) => void) | undefined;
   let applyDocumentHead: ReturnType<typeof createDocumentHead> | undefined;
   let updateDeferred: ((props: Record<string, unknown>) => void) | undefined;
+  let pageKey: string | undefined;
   const initialization = createHonoRouter({
     ...manifest,
     adapter: {
@@ -75,10 +79,11 @@ export async function startHonoPages(manifest: Manifest, options: NavigationOpti
           page,
           component,
           layouts,
-          options.preserveState,
+          'preserveState' in options ? options.preserveState === true : options.pageKey === pageKey,
         );
         update(frame);
         await committed;
+        pageKey = options.pageKey;
       },
     },
     ...options,
@@ -91,6 +96,7 @@ export async function startHonoPages(manifest: Manifest, options: NavigationOpti
   });
   const releaseBuffer = bufferInitialDeferred();
   const navigation = await initialization.finally(releaseBuffer);
+  pageKey = navigation.initialPageKey;
   setActionRouter(navigation.router);
   applyDocumentHead = createDocumentHead(navigation.initialPageData.head);
 
@@ -164,4 +170,5 @@ export async function startHonoPages(manifest: Manifest, options: NavigationOpti
   navigation.commitInitialRender();
   root.dataset.navigation = 'idle';
   root.dataset.honoPages = 'mounted';
+  return { router: navigation.router };
 }

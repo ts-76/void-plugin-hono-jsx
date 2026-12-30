@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: ['baseline', 'void-1-vp']
+        stack: ['baseline', 'void-1-vp', 'void-1-13']
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

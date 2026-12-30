@@ -11,13 +11,14 @@ import {
   createPagesPlugin,
   generateComponentManifest,
   resolvePagesDir,
-  resolvePrefetchConfig,
+  scanPages,
+  type StaticPageDataBuildOptions,
   type PagesPluginOptions,
   resolveStaticPageDataBuildOptions,
   type PageScanResult,
 } from 'void/pages';
 import { mergeConfig, normalizePath, type Plugin, type UserConfig } from 'vite';
-import { parseCacheFor } from 'void/pages-prefetch';
+import { assertLinkPrefetchValue, parseCacheFor } from 'void/pages-prefetch';
 import { honoJsxTransform } from '../shared/jsx-transform.ts';
 import { honoIslands } from '../islands/plugin.ts';
 import { markdownApi, markdownDiagnostic, type HonoMarkdownApi } from '../markdown/api.ts';
@@ -51,11 +52,10 @@ export type HonoJsxOptions = {
 
 function clientOptions(options: HonoJsxOptions) {
   const viewTransitions = options.viewTransitions ?? false;
-  const {
-    defaultStrategy: prefetchDefaultStrategy,
-    hoverDelay: prefetchHoverDelay,
-    cacheFor,
-  } = resolvePrefetchConfig(options.prefetch);
+  const prefetchDefaultStrategy = options.prefetch?.defaultStrategy ?? false;
+  assertLinkPrefetchValue(prefetchDefaultStrategy, 'prefetch.defaultStrategy');
+  const prefetchHoverDelay = options.prefetch?.hoverDelay ?? 75;
+  const cacheFor = options.prefetch?.cacheFor ?? '30s';
   if (!Number.isFinite(prefetchHoverDelay) || prefetchHoverDelay < 0)
     throw new Error('Hono Pages: prefetch.hoverDelay must be a finite non-negative number.');
   const prefetchDefaultCacheFor = parseCacheFor(cacheFor);
@@ -110,7 +110,35 @@ export function voidHonoJsx(options: HonoJsxOptions = {}): Plugin[] {
     }
   }
 
-  const lifecycle = createPagesPlugin(pagesDir, {
+  function browserScan(scan: PageScanResult) {
+    return {
+      ...scan,
+      pages: scan.pages.filter((page) => !page.island),
+      layouts: scan.layouts.filter((layout) => !layout.island),
+      namedLayouts: scan.namedLayouts.filter((layout) => !layout.island),
+    };
+  }
+
+  let legacyClient = false;
+  const fallbackImport = fallbackPath
+    ? `import __HonoNavigationFallback from ${JSON.stringify(fallbackPath)};`
+    : '';
+  const fallbackConfig = fallbackPath
+    ? `navigationFallback: { component: __HonoNavigationFallback, delay: ${fallbackDelay} },`
+    : '';
+  const lifecycleOptions: Parameters<typeof createPagesPlugin>[1] & {
+    generateClient(scan: PageScanResult, staticPageData: StaticPageDataBuildOptions): string;
+  } = {
+    prefetchContext: options.prefetch?.context,
+    client: {
+      runtime: clientRuntimePath,
+      start: 'startHonoPages',
+      options,
+      imports: fallbackImport,
+      get config() {
+        return `${fallbackConfig}${protocolVersion ? `"pagesProtocolVersion":${JSON.stringify(protocolVersion)},` : ''}`;
+      },
+    },
     name: 'void-hono:pages',
     root,
     deployRecovery: options.deployRecovery,
@@ -136,27 +164,24 @@ ${isDev ? 'await snapshotComponents(components);' : ''}
 export const renderPage = createHonoPageRenderer({ components, layoutTree, routeMeta }, { staticData: ${staticData.enabled}, ${markdown ? 'markdown: __honoMarkdownContext, ' : ''}markdownScripts: new Set(${JSON.stringify(scripts)}) });
 `;
     },
+    // Earlier Void releases delegate the entire client entry to the adapter.
     generateClient(scan, staticPageData) {
+      legacyClient = true;
       validate(scan);
       if (!scan.pages.some((page) => !page.island)) return 'export {};';
-      const manifest = generateComponentManifest(
-        {
-          ...scan,
-          pages: scan.pages.filter((page) => !page.island),
-          layouts: scan.layouts.filter((layout) => !layout.island),
-          namedLayouts: scan.namedLayouts.filter((layout) => !layout.island),
-        },
-        pagesDir,
-      );
+      const manifest = generateComponentManifest(browserScan(scan), pagesDir);
       return `
 import { startHonoPages } from ${JSON.stringify(clientRuntimePath)};
-${fallbackPath ? `import __HonoNavigationFallback from ${JSON.stringify(fallbackPath)};` : ''}
+${fallbackImport}
 ${manifest}
-await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPageData: ${staticPageData.enabled}, staticPageDataFastPath: ${staticPageData.fastPath} }, { ...${JSON.stringify({ ...navigationOptions, ...(protocolVersion ? { pagesProtocolVersion: protocolVersion } : {}) })}${fallbackPath ? `, navigationFallback: { component: __HonoNavigationFallback, delay: ${fallbackDelay} }` : ''} });
+await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPageData: ${staticPageData.enabled}, staticPageDataFastPath: ${staticPageData.fastPath} }, { ...${JSON.stringify({ ...navigationOptions, ...(protocolVersion ? { pagesProtocolVersion: protocolVersion } : {}) })}, ${fallbackConfig} });
 `;
     },
-  });
+  };
+  const lifecycle = createPagesPlugin(pagesDir, lifecycleOptions);
   const islands = honoIslands();
+  const outputHook = handler(lifecycle.outputOptions);
+  const loadHook = handler(lifecycle.load);
   const configHook = handler(lifecycle.config);
   const resolvedHook = handler(lifecycle.configResolved);
   const resolveHook = handler(lifecycle.resolveId);
@@ -167,6 +192,34 @@ await startHonoPages({ components, layoutTree, routeMeta, matchRoute, staticPage
     {
       ...lifecycle,
       enforce: 'pre',
+      outputOptions(output) {
+        // Void's first-load grouping wraps even empty entries in executable JS.
+        // Static documents have no client graph to split.
+        if (this.environment?.config.consumer === 'client' && islands.api.isStaticOnly()) return;
+        return outputHook?.call(this, output);
+      },
+      async load(id, options) {
+        if (id !== '\0' + clientId && id !== '\0' + rendererId) return;
+        const entry = await loadHook?.call(this, id, options);
+        if (id !== '\0' + clientId || legacyClient || typeof entry !== 'string' || !entry)
+          return entry;
+        // Keep Void's generated bootstrap and routing rules, but never ship server-only
+        // islands in the SPA. Match only the manifest produced by the public generator.
+        const scan = islands.api.pageScan() ?? (await scanPages(root, { pagesDir }));
+        validate(scan);
+        const browser = browserScan(scan);
+        if (!browser.pages.length) return 'export {};';
+        if (
+          browser.pages.length === scan.pages.length &&
+          browser.layouts.length === scan.layouts.length &&
+          browser.namedLayouts.length === scan.namedLayouts.length
+        )
+          return entry;
+        const full = generateComponentManifest(scan, pagesDir);
+        if (!entry.includes(full))
+          throw new Error('Hono Pages: cannot isolate island routes from the client manifest.');
+        return entry.replace(full, () => generateComponentManifest(browser, pagesDir));
+      },
       async config(config, env) {
         const pages: UserConfig | null | void = await configHook?.call(this, config, env);
         return mergeConfig(

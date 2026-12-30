@@ -1,3 +1,4 @@
+import { scanPages } from 'void/pages';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs';
@@ -50,6 +51,10 @@ test('100 Markdown pages share one graph snapshot and getters perform no repeate
       return walk.call(this, file, ...args);
     };
     syncBuiltinESMExports();
+    // Measure the installed Void scanner separately from our one snapshot pass.
+    await scanPages(f.root, { pagesDir: join(f.root, 'pages') });
+    const discoveryWalks = walks;
+    reads = walks = 0;
     await islands.buildStart();
     const beforeGetters = reads;
     const snapshot = f.md.api.getClientScripts();
@@ -62,7 +67,7 @@ test('100 Markdown pages share one graph snapshot and getters perform no repeate
     islands.load(islands.resolveId('virtual:void-islands-renderer'));
     f.md.load(f.md.resolveId('virtual:void-hono-markdown-client'));
     assert.equal(reads, 300);
-    assert.equal(walks, 1); // 1 snapshot + 2 upstream discovery/render passes.
+    assert.equal(walks, discoveryWalks + 1);
   } finally {
     fs.readFileSync = read;
     fs.readdirSync = walk;

@@ -92,7 +92,11 @@ export async function createHonoRouter(
     const { viewTransition, ...visitOptions } = options;
     transitionOverride = viewTransition;
     try {
-      return core.router.visit(url, visitOptions);
+      // Since Void 1.19, query-only visits keep the page by default. Preserve the
+      // adapter's existing contract for ordinary GETs, refreshes and mutations.
+      const preserveState =
+        options.preserveState ?? (options.method ?? 'GET').toUpperCase() !== 'GET';
+      return core.router.visit(url, { ...visitOptions, preserveState });
     } finally {
       transitionOverride = undefined;
     }
@@ -195,7 +199,7 @@ export async function createHonoRouter(
       get params() {
         return core.router.params;
       },
-      visit(url, options = {}) {
+      visit(url: Parameters<VoidRouter['visit']>[0], options: VisitOptions = {}) {
         if (options.data instanceof FormData) return visitMultipart(url, options);
         const interruptedUpload = multipart !== undefined;
         abortMultipart();
@@ -207,7 +211,7 @@ export async function createHonoRouter(
         }
       },
       refresh(options = {}) {
-        return refreshPage(router, options);
+        return refreshPage(router, { ...options, preserveState: options.preserveState ?? true });
       },
     },
     () => core.router.url.href,
