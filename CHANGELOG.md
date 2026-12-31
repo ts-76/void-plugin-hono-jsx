@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.14.0...v0.15.0) (2026-12-31)
+
+
+### Features
+
+* support Hono 5 ([#198](https://github.com/ts-76/void-plugin-hono-jsx/issues/198)) ([dff084e](https://github.com/ts-76/void-plugin-hono-jsx/commit/dff084e4a3cf62c341d8567044d6e88ab19319ce))
+
 ## [0.14.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.13.2...v0.14.0) (2026-12-30)
 
 
