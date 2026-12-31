@@ -117,6 +117,52 @@ Editing a field dismisses its own validation message and preserves other message
 Nested keys such as `profile.name` or `contacts.0.email` are dismissed when that value, or a parent that contains it, changes; `clearErrors('profile')` also clears the keys below it.
 `setError(field, message)` adds a client-side message for one field; editing that field dismisses it in the same way.
 
+### Experimental Signals with Hono 5
+
+In a Hono 5 page, use a component-local signal for UI preferences and derive
+display values from the current form and navigation state. Keep the input
+value, validation and submission in `useForm()`. The router supplies the
+navigation state through `useNavigation()`.
+
+```tsx
+import { computed, signal } from 'hono/jsx/signal';
+import { Form, useForm, useNavigation } from 'void-plugin-hono-jsx';
+
+export default function Editor() {
+  const form = useForm('/signals?save', { name: '' });
+  const navigation = useNavigation();
+  const showPreview = signal(false);
+  const preview = computed(() => (showPreview.value ? form.data.name : ''));
+  const busy = computed(() => form.pending || navigation.state !== 'idle');
+
+  return (
+    <Form form={form}>
+      <input
+        aria-label="Name"
+        value={form.data.name}
+        onInput={(event: Event) =>
+          form.setData('name', (event.currentTarget as HTMLInputElement).value)
+        }
+      />
+      <button type="button" onClick={() => (showPreview.value = !showPreview.value)}>
+        Toggle preview
+      </button>
+      <output>{preview}</output>
+      <button type="submit" disabled={busy}>Save</button>
+    </Form>
+  );
+}
+```
+
+Call `signal()` and `computed()` in the same order on each render. Changing
+the preview preference updates the output directly. Hook updates still render
+the component. A same-page query change with `preserveState` keeps the preview
+preference and the draft together.
+
+The [complete page and action](https://github.com/ts-76/void-plugin-hono-jsx/tree/main/fixtures/consumer-void-1-hono-5/pages)
+are tested with Hono 5.0.6 and Void 1.21.1. Keep the experimental
+`hono/jsx/signal` import out of pages shared with Hono 4.
+
 ### Multipart forms
 
 Create both Pages and Island forms with the action URL, for example

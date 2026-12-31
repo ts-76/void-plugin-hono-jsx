@@ -25,6 +25,7 @@ import { consumerStack, launcherArgs } from './consumer-launcher.mjs';
 import { checkIslandForms } from './check-island-forms.mjs';
 import { checkIslandGraph } from './check-island-graph.mjs';
 import { checkIslandPolicies } from './check-island-policies.mjs';
+import { checkSignalConsumer } from './check-signal-consumer.mjs';
 import { checkFormConsumer } from './check-form-consumer.mjs';
 import { checkLinkConsumer } from './check-link-consumer.mjs';
 import { checkIsrConsumer } from './check-isr-consumer.mjs';
@@ -50,6 +51,7 @@ const env = {
   VOID_INSPECTOR_PORT: 'false',
   CLOUDFLARE_CF_FETCH_ENABLED: 'false',
 };
+const stack = consumerStack(env);
 await mkdir(env.WRANGLER_LOG_PATH);
 function npm(args, cwd) {
   return execFileSync(process.execPath, [npmCli, ...args], {
@@ -189,6 +191,7 @@ async function smoke(mode, browser, staticOnly = false) {
       await checkLinkConsumer({ origin, page, assert });
       await checkCssConsumer({ origin, page, browser, assert, mode });
       await checkFormConsumer({ origin, page, assert });
+      if (stack.name === 'void-1-hono-5') await checkSignalConsumer({ origin, page, assert });
       await checkMultipartConsumer({ origin, page, assert });
       await checkIslandPolicies({ origin, page, assert });
       await checkIslandGraph({ origin, page, assert, mode, consumer });
@@ -316,7 +319,10 @@ try {
     filter: (path) =>
       !path.includes('node_modules') && !path.includes('/.void') && !path.includes('/dist'),
   });
-  const stack = consumerStack(env);
+  if (stack.name === 'void-1-hono-5')
+    await cp(join(repo, 'fixtures', stack.fixture, 'pages'), join(consumer, 'pages'), {
+      recursive: true,
+    });
   if (stack.fixture !== 'consumer') {
     for (const file of ['package.json', 'package-lock.json'])
       await cp(join(repo, 'fixtures', stack.fixture, file), join(consumer, file));

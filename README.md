@@ -59,7 +59,7 @@ Versions outside these ranges print a warning at startup and are not blocked; th
 
 - SSR pages with loaders, actions and persistent layouts.
 - Client navigation, prefetching and optional View Transitions.
-- JSON and multipart forms, including island forms.
+- JSON and multipart forms, including island forms. See [experimental Signals with Hono 5](packages/void-plugin-hono-jsx/README.md#experimental-signals-with-hono-5) for a live preview and a save button that tracks navigation.
 - Deferred page data with Hono `use()` and Suspense.
 - Islands with load, visible, idle and media scheduling.
 - Static output and optional [Markdown](packages/void-plugin-hono-jsx/README.md#optional-markdown) with code highlighting, copying, containers and themes.
