@@ -42,13 +42,13 @@ test('each version outside its declared range produces a warning naming that ran
   const messages = unsupportedVersions({
     viteVersion: '9.0.0',
     nodeVersion: '26.13.1',
-    installed: installed({ void: '1.22.0', hono: '6.0.0' }),
+    installed: installed({ void: '1.22.0', hono: '5.0.0' }),
   });
   const expected = [
     ['Node 26.13.1', manifest.engines.node],
     ['running Vite 9.0.0', manifest.peerDependencies.vite],
     ['void 1.22.0', manifest.peerDependencies.void],
-    ['hono 6.0.0', manifest.peerDependencies.hono],
+    ['hono 5.0.0', manifest.peerDependencies.hono],
   ];
   assert.equal(messages.length, expected.length);
   for (const [label, range] of expected)

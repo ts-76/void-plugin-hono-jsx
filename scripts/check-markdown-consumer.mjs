@@ -33,12 +33,6 @@ export async function checkMarkdownConsumer({
   const lock = JSON.parse(
     await readFile(join(repo, 'fixtures', stack.fixture, 'package-lock.json'), 'utf8'),
   );
-  // The locked honoxpress release supports Hono 4 only, so Hono 5 checks Markdown without it.
-  const withHonoxpress = Number.parseInt(stack.hono, 10) < 5;
-  if (!withHonoxpress) {
-    delete overlay.devDependencies.honoxpress;
-    delete overlay.packages['node_modules/honoxpress'];
-  }
   Object.assign(pkg.devDependencies, overlay.devDependencies);
   Object.assign(lock.packages[''].devDependencies, overlay.devDependencies);
   for (const [name, entry] of Object.entries(overlay.packages)) {
@@ -687,30 +681,25 @@ export async function checkMarkdownConsumer({
       await readFile(join(output, 'assets', file), 'utf8'),
       /Plain &lt;|No browser JavaScript|require\(["']yaml|markdown-exit|createHighlighter|vscode-textmate|markdown-it-container/,
     );
-  if (withHonoxpress)
-    await checkHonoxpressConsumer({
-      repo,
-      consumer,
-      browser,
-      withServer,
-      build,
-      prepare() {
-        execFileSync(process.execPath, ['node_modules/void/dist/cli/cli.mjs', 'prepare'], {
-          cwd: consumer,
-          env,
-          stdio: 'inherit',
-        });
-        execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit'], {
-          cwd: consumer,
-          env,
-          stdio: 'inherit',
-        });
-      },
-    });
-  else
-    console.log(
-      `honoxpress integration skipped: its locked release does not support Hono ${stack.hono}.`,
-    );
+  await checkHonoxpressConsumer({
+    repo,
+    consumer,
+    browser,
+    withServer,
+    build,
+    prepare() {
+      execFileSync(process.execPath, ['node_modules/void/dist/cli/cli.mjs', 'prepare'], {
+        cwd: consumer,
+        env,
+        stdio: 'inherit',
+      });
+      execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit'], {
+        cwd: consumer,
+        env,
+        stdio: 'inherit',
+      });
+    },
+  });
   console.log(
     `Optional Markdown consumer ${stack.name}, Void ${stack.void}, ${stack.launcher} host ${stack.hostVite}: packed artifact, pinned parsers, dev/build/preview/static and parser audit passed.`,
   );

@@ -3,9 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { consumerStack } from './consumer-launcher.mjs';
 import { verifyMarkdownWorkerConsumer } from './check-markdown-worker-consumer.mjs';
 const repo = resolve(import.meta.dirname, '..');
+// CI repeats this check for each supported Hono major.
+const honoVersion = process.env.MARKDOWN_HONO_VERSION || '4.13.28';
 const root = await mkdtemp(join(tmpdir(), 'hono-markdown-independent-'));
 const run = (args, cwd = root) =>
   execFileSync('npm', args, { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -30,7 +31,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  `hono@${consumerStack().hono}`,
+  `hono@${honoVersion}`,
 ]);
 audit();
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -59,7 +60,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  `hono@${consumerStack().hono}`,
+  `hono@${honoVersion}`,
   'yaml@2.9.1',
   'shiki@4.6.0',
   '@shikijs/transformers@4.6.0',
