@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import honoFiveFixture from '../fixtures/consumer-void-1-hono-5/package.json' with { type: 'json' };
 import legacyFixture from '../fixtures/consumer-void-1-13/package.json' with { type: 'json' };
 import viteFixture from '../fixtures/consumer-void-1-vite/package.json' with { type: 'json' };
 import vitePlusFixture from '../fixtures/consumer-void-1-vp/package.json' with { type: 'json' };
@@ -10,6 +11,14 @@ export const consumerStacks = {
     void: viteFixture.devDependencies.void,
     vite: viteFixture.devDependencies.vite,
     hostVite: viteFixture.devDependencies.vite,
+    launcher: 'vite',
+  },
+  'void-1-hono-5': {
+    fixture: 'consumer-void-1-hono-5',
+    hono: honoFiveFixture.dependencies.hono,
+    void: honoFiveFixture.devDependencies.void,
+    vite: honoFiveFixture.devDependencies.vite,
+    hostVite: honoFiveFixture.devDependencies.vite,
     launcher: 'vite',
   },
   'void-1-13': {

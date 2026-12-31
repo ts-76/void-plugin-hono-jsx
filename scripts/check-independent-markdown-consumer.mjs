@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { consumerStack } from './consumer-launcher.mjs';
 import { verifyMarkdownWorkerConsumer } from './check-markdown-worker-consumer.mjs';
 const repo = resolve(import.meta.dirname, '..');
 const root = await mkdtemp(join(tmpdir(), 'hono-markdown-independent-'));
@@ -29,7 +30,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  'hono@4.13.28',
+  `hono@${consumerStack().hono}`,
 ]);
 audit();
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -58,7 +59,7 @@ run([
   '--no-audit',
   '--no-fund',
   join(root, packed[0].filename),
-  'hono@4.13.28',
+  `hono@${consumerStack().hono}`,
   'yaml@2.9.1',
   'shiki@4.6.0',
   '@shikijs/transformers@4.6.0',
