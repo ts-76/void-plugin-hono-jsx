@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.15.0...v0.15.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* update js-yaml to 3.15.3 in the release lockfiles ([#200](https://github.com/ts-76/void-plugin-hono-jsx/issues/200)) ([c78e682](https://github.com/ts-76/void-plugin-hono-jsx/commit/c78e6823a8b99df18e1866b493b7acd561532ffd))
+
 ## [0.15.0](https://github.com/ts-76/void-plugin-hono-jsx/compare/v0.14.0...v0.15.0) (2026-12-31)
 
 
