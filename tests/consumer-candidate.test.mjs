@@ -213,6 +213,7 @@ test('release preparation cannot select historical unsupported frameworks', () =
   assert.equal(consumerStack({}).void, '1.21.1');
   assert.equal(consumerStack({ RELEASE_CONSUMER_STACK: 'void-1-13' }).void, '1.13.1');
   assert.equal(consumerStack({}).fixture, 'consumer-void-1-vite');
+  assert.match(consumerStack({ RELEASE_CONSUMER_STACK: 'void-1-hono-5' }).hono, /^5\./);
 });
 
 test('compatibility checks expect the Void and Hono versions locked for each consumer', () => {

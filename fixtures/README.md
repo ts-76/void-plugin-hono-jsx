@@ -1,6 +1,6 @@
 # Consumer fixture roles
 
-Current release preparation uses three package manifests/locks: `consumer-void-1-vite` (Void 1.21.1 with plain Vite 8.4.6), `consumer-void-1-vp` (Void 1.21.1 with Vite Plus 1.12.0 and Vite host 8.4.5) and `consumer-void-1-13` (Void 1.13.1 with Vite 8.4.6). All three overlay the shared source in `consumer/`. All three are required in CI for the exact same candidate bytes.
+Current release preparation uses four package manifests/locks: `consumer-void-1-vite` (Void 1.21.1 with plain Vite 8.4.6), `consumer-void-1-vp` (Void 1.21.1 with Vite Plus 1.12.0 and Vite host 8.4.5), `consumer-void-1-hono-5` (Void 1.21.1 with Hono 5.0.6 and Vite 8.4.6) and `consumer-void-1-13` (Void 1.13.1 with Vite 8.4.6). All four overlay the shared source in `consumer/`. All four are required in CI for the exact same candidate bytes.
 
 The package metadata in `consumer/`, `consumer-vite-8.3.4`, `consumer-latest-vite`, `consumer-scaffold-vp` and `consumer-latest-vp` records historical Void 0.x comparisons. It remains intact for investigation; current `RELEASE_CONSUMER_STACK` cannot select it. To compare an old release, use its archived source and these locks in isolation. The adapter rejects Void 0.26/0.27 at startup.
 
