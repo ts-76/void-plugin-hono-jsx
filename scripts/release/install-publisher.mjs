@@ -109,7 +109,7 @@ for (const name of ['glob', 'minimatch', '@isaacs/nonrecursive-glob-match', 'tar
     rmSync(path.join(directory, bundled + '.map'));
   }
   if (name === 'tar') pkg.exports['./core'] = pkg.exports['./core/raw'];
-  if (name === 'minimatch' || name === '@isaacs/nonrecursive-glob-match') {
+  if (name !== 'tar') {
     assert.equal(pkg.exports['.']['module-sync'].default, './dist/esm/index.min.js');
     assert.deepEqual(raw['module-sync'], raw.import);
   }
