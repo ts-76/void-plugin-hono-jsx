@@ -5,9 +5,9 @@
   "node": "24.22.1",
   "target": "linux-x64",
   "sourceCommit": "8834421d14085fdf6e871e6f3a20f6ae1b3de599",
-  "lockSha256": "e8e52593128ba46c140d1ae047ac5a3b211dcaa52aef2230097280ee74cf3531",
-  "inventorySha256": "ba41e583702c76b5c5198419152d399c382c1befced0b6d9ca6b5ded48ae5b4b",
-  "filesSha256": "c3ceca7a5f8c481eef874c3b00594953370aa1b3cc2a2c758c42a64b0954ee4d",
+  "lockSha256": "efc77f43b6e1fdea767b8db222b523d35537cf5d3eea55d530b8c3f10f23b11e",
+  "inventorySha256": "c26c8c05e7200097fcafbea91163bdc0503187d22b90ef40441c6e615ac333d1",
+  "filesSha256": "8921042b97d6e02436e0e5f46426f830ffadc3bf18b31e577a3d2a9a61a86a0a",
   "distribution": {
     "name": "npm",
     "url": "https://registry.npmjs.org/npm/-/npm-11.21.1.tgz",
@@ -16,5 +16,5 @@
     "entrySha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
   },
   "acceptedFindings": [],
-  "scope": "Private npm runtime from integrity-pinned upstream CLI code with security-pinned glob 14.0.7 (raw entrypoints), minimatch 11.0.31 and tar 8.2.3 outside upstream dependency ranges; exact accepted tgz publication only; Node 24.22.1; isolated config/cache; mandatory OIDC preflight/provenance and owner final approval. No directory publication or lifecycle scripts."
+  "scope": "Private npm runtime from integrity-pinned upstream CLI code with security-pinned glob 15.0.17 (raw entrypoints), path-scurry 4.1.6, minimatch 11.0.31 and tar 8.2.3 outside upstream dependency ranges; exact accepted tgz publication only; Node 24.22.1; isolated config/cache; mandatory OIDC preflight/provenance and owner final approval. No directory publication or lifecycle scripts."
 }
