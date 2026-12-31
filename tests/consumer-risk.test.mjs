@@ -20,6 +20,7 @@ function fixture() {
   const locks = [
     'package-lock.json',
     'fixtures/consumer-void-1-13/package-lock.json',
+    'fixtures/consumer-void-1-hono-5/package-lock.json',
     'fixtures/consumer-void-1-vite/package-lock.json',
     'fixtures/consumer-void-1-vp/package-lock.json',
   ];

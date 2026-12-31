@@ -36,10 +36,12 @@ The adapter includes JSX transformation. Run Vite from the project root and keep
 | --- | --- | --- |
 | Node.js | >=24.22.1 <25.0.0 | 24.22.1 |
 | Void | >=1.6.2 <1.22.0 | 1.13.1, 1.21.1 |
-| Hono | >=4.13.16 <5.0.0 | 4.13.28 |
+| Hono | >=4.13.16 <6.0.0 | 4.13.28, 5.0.6 |
 | Vite | >=8.0.16 <9.0.0 | 8.4.6 |
 
-When upgrading from Void 1.13.1 to 1.21.1, keep Hono 4 and update Vite to at least 8.4.2 and Hono to at least 4.13.26. No change to `voidHonoJsx()` is needed. Void 1.21.1 uses the middleware or site title as written when a page has no title. To apply a title template, supply a page title.
+Hono 5 is tested with Void 1.21.1, which requires Hono 5.0.3 or later. Void 1.13.1 is tested with Hono 4 only. The `honoxpress` integration is checked on Hono 4, because honoxpress does not support Hono 5 yet.
+
+When upgrading from Void 1.13.1 to 1.21.1, you can keep Hono 4. Update Vite to at least 8.4.2 and Hono to at least 4.13.26. No change to `voidHonoJsx()` is needed. Void 1.21.1 uses the middleware or site title as written when a page has no title. To apply a title template, supply a page title.
 
 TypeScript 7.0.2 and Vite Plus 1.12.0 are tested. Prerelease framework versions and Void 0.x are unsupported.
 Accepted ranges do not imply that every future release has been tested.
@@ -159,7 +161,7 @@ Install these peers only when using Markdown. Applications without Markdown do n
 npm install @ts-76/hono-markdown@^0.3.0 yaml@2.9.1 shiki@4.6.0 @shikijs/transformers@4.6.0
 ```
 
-`@ts-76/hono-markdown` 0.3.0 or newer is required for its island and fence-range security fixes. It installs its own parser dependencies.
+`@ts-76/hono-markdown` 0.3.0 or newer is required for its island and fence-range security fixes. Hono 5 needs 0.3.1 or newer. It installs its own parser dependencies.
 
 Add `voidHonoMarkdown()` from `void-plugin-hono-jsx/markdown/plugin` after `voidHonoJsx()`.
 It supports frontmatter, layouts, loaders, islands, Shiki highlighting, copy buttons and five container types.
